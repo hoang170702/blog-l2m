@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext'
 import { Markdown } from '../components/Markdown'
 import { AuthorChip, TagList } from '../components/PostCard'
 import { ReaderDock } from '../components/ReaderDock'
+import { TranslationNotice, useTranslatedPost } from '../components/TranslationNotice'
 import { ReportButton } from '../components/ReportButton'
 import { ShareButtons } from '../components/ShareButtons'
 import { Avatar } from '../components/UserMenu'
@@ -21,10 +22,6 @@ import { useLang } from '../lib/i18n'
 
 export function PostPage() {
   const { slug = '' } = useParams()
-  const { user } = useAuth()
-  const { t, lang } = useLang()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const {
     data: post,
     error,
@@ -34,8 +31,23 @@ export function PostPage() {
     queryKey: ['post', slug],
     queryFn: () => publicApi.post(slug),
   })
-  useDocumentTitle(post?.title)
   useRecordView(post ? slug : null)
+
+  if (isPending) return <Spinner />
+  if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
+  if (error) return <ErrorMessage error={error} onRetry={() => void refetch()} />
+  return <LoadedPost post={post} />
+}
+
+function LoadedPost({ post: original }: { post: PostDetail }) {
+  const { user } = useAuth()
+  const { t, lang } = useLang()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const slug = original.slug
+  // In EN the title, excerpt and body are machine-translated on demand (D3); nothing is stored.
+  const { shown: post, state: translation } = useTranslatedPost(original, lang)
+  useDocumentTitle(post.title)
 
   const remove = useMutation({
     mutationFn: (id: string) => adminApi.deletePost(id),
@@ -49,10 +61,6 @@ export function PostPage() {
       navigate('/', { replace: true })
     },
   })
-
-  if (isPending) return <Spinner />
-  if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
-  if (error) return <ErrorMessage error={error} onRetry={() => void refetch()} />
 
   const isAuthor = Boolean(user) && post.author?.id === user?.id
   // The author and admins may delete a post (D38); only the author edits it.
@@ -131,7 +139,8 @@ export function PostPage() {
           </div>
         )}
       </header>
-      <ReaderDock title={post.title} markdown={post.content} />
+      <ReaderDock title={original.title} markdown={original.content} />
+      <TranslationNotice state={translation} />
       {post.coverImageUrl && (
         <img
           src={post.coverImageUrl}

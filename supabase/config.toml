@@ -433,6 +433,11 @@ SITE_URL = "http://localhost:5173"
 [functions.feed]
 verify_jwt = false
 
+# On-demand translation (supabase/functions/translate): called by the app with the anon key, so the
+# default JWT check stays on. Needs the GOOGLE_TRANSLATE_KEY secret; without it answers 503.
+[functions.translate]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327
