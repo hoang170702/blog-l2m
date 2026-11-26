@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useLang } from '../lib/i18n'
 
 /** Share the current page without a backend (D46): copy the link, Facebook, or the device's share sheet. */
 export function ShareButtons({ title }: { title: string }) {
   const [copied, setCopied] = useState(false)
+  const { t } = useLang()
   const url = typeof window === 'undefined' ? '' : window.location.href
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
@@ -17,15 +19,15 @@ export function ShareButtons({ title }: { title: string }) {
       await navigator.clipboard.writeText(url)
       setCopied(true)
     } catch {
-      window.prompt('Sao chép liên kết:', url)
+      window.prompt(t('Sao chép liên kết:'), url)
     }
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm" aria-label="Chia sẻ bài viết">
-      <span className="font-semibold text-muted">Chia sẻ:</span>
+    <div className="flex flex-wrap items-center gap-2 text-sm" aria-label={t('Chia sẻ bài viết')}>
+      <span className="font-semibold text-muted">{t('Chia sẻ:')}</span>
       <button type="button" onClick={() => void copy()} className="btn-ghost py-1.5 text-xs">
-        {copied ? '✓ Đã sao chép' : '🔗 Sao chép liên kết'}
+        {copied ? t('✓ Đã sao chép') : t('🔗 Sao chép liên kết')}
       </button>
       <a
         href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
@@ -41,7 +43,7 @@ export function ShareButtons({ title }: { title: string }) {
           onClick={() => void navigator.share({ title, url }).catch(() => undefined)}
           className="btn-ghost py-1.5 text-xs"
         >
-          Chia sẻ…
+          {t('Chia sẻ…')}
         </button>
       )}
     </div>
