@@ -5,6 +5,7 @@ import type { Comment } from '../api/types'
 import { formatDate } from '../lib/format'
 import { ReportButton } from '../components/ReportButton'
 import { ErrorMessage } from '../components/Status'
+import { useLang } from '../lib/i18n'
 
 export function CommentSection({ slug }: { slug: string }) {
   const comments = useQuery({
@@ -12,6 +13,7 @@ export function CommentSection({ slug }: { slug: string }) {
     queryFn: () => publicApi.comments(slug),
   })
   const [replyTo, setReplyTo] = useState<string | null>(null)
+  const { t } = useLang()
 
   // Replies are one level deep; a reply whose parent is hidden is not shown.
   const topLevel: Comment[] = []
@@ -26,7 +28,7 @@ export function CommentSection({ slug }: { slug: string }) {
   return (
     <section className="mt-12">
       <h2 className="mb-6 text-2xl font-extrabold">
-        Bình luận
+        {t('Bình luận')}
         {shown ? <span className="ml-2 text-primary">{shown}</span> : null}
       </h2>
       {topLevel.length ? (
@@ -40,7 +42,7 @@ export function CommentSection({ slug }: { slug: string }) {
                   onClick={() => setReplyTo(replyTo === comment.id ? null : comment.id)}
                   className="text-xs font-semibold text-primary hover:underline"
                 >
-                  {replyTo === comment.id ? 'Huỷ trả lời' : 'Trả lời'}
+                  {replyTo === comment.id ? t('Huỷ trả lời') : t('Trả lời')}
                 </button>
               </div>
               {(repliesOf(comment.id).length > 0 || replyTo === comment.id) && (
@@ -52,7 +54,7 @@ export function CommentSection({ slug }: { slug: string }) {
                     <CommentForm
                       slug={slug}
                       parentId={comment.id}
-                      title={`Trả lời ${comment.authorName}`}
+                      title={t('Trả lời {name}', { name: comment.authorName })}
                       onDone={() => setReplyTo(null)}
                     />
                   )}
@@ -62,17 +64,18 @@ export function CommentSection({ slug }: { slug: string }) {
           ))}
         </ul>
       ) : (
-        <p className="text-muted">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+        <p className="text-muted">{t('Chưa có bình luận nào. Hãy là người đầu tiên!')}</p>
       )}
 
       <div className="mt-6">
-        <CommentForm slug={slug} title="Để lại bình luận" />
+        <CommentForm slug={slug} title={t('Để lại bình luận')} />
       </div>
     </section>
   )
 }
 
 function CommentBody({ comment }: { comment: Comment }) {
+  const { t, lang } = useLang()
   return (
     <div className="flex gap-4">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary font-display font-bold text-white">
@@ -81,7 +84,7 @@ function CommentBody({ comment }: { comment: Comment }) {
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold">
           {comment.authorName}
-          <span className="font-normal text-muted">· {formatDate(comment.createdAt)}</span>
+          <span className="font-normal text-muted">· {formatDate(comment.createdAt, lang)}</span>
           <span className="ml-auto">
             <ReportButton target={{ commentId: comment.id }} />
           </span>
@@ -89,7 +92,7 @@ function CommentBody({ comment }: { comment: Comment }) {
         <p className="reader-text mt-1 whitespace-pre-line">{comment.content}</p>
         {comment.masked && (
           <p className="mt-2 rounded-xl bg-warning-soft px-3 py-1.5 text-xs font-semibold text-warning">
-            ⚠ Hệ thống đã che từ ngữ không phù hợp trong bình luận này.
+            {t('⚠ Hệ thống đã che từ ngữ không phù hợp trong bình luận này.')}
             {comment.clientHint && <> · IP {comment.clientHint}</>}
           </p>
         )}
@@ -110,6 +113,7 @@ function CommentForm({
   onDone?: () => void
 }) {
   const queryClient = useQueryClient()
+  const { t } = useLang()
   const [authorName, setAuthorName] = useState('')
   const [content, setContent] = useState('')
   const submit = useMutation({
@@ -134,8 +138,8 @@ function CommentForm({
         maxLength={60}
         value={authorName}
         onChange={(e) => setAuthorName(e.target.value)}
-        placeholder="Tên của bạn"
-        aria-label="Tên của bạn"
+        placeholder={t('Tên của bạn')}
+        aria-label={t('Tên của bạn')}
         className="input"
       />
       <textarea
@@ -144,8 +148,8 @@ function CommentForm({
         rows={parentId ? 3 : 4}
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Nội dung bình luận"
-        aria-label="Nội dung bình luận"
+        placeholder={t('Nội dung bình luận')}
+        aria-label={t('Nội dung bình luận')}
         className="input resize-y"
       />
       {submit.isError && <ErrorMessage error={submit.error} />}
@@ -154,11 +158,11 @@ function CommentForm({
           role="status"
           className="rounded-2xl bg-primary-soft px-4 py-3 text-sm font-semibold text-primary-dark"
         >
-          Cảm ơn bạn! Bình luận đã được đăng.
+          {t('Cảm ơn bạn! Bình luận đã được đăng.')}
         </p>
       )}
       <button type="submit" disabled={submit.isPending} className="btn-primary">
-        {parentId ? 'Gửi trả lời' : 'Gửi bình luận'}
+        {parentId ? t('Gửi trả lời') : t('Gửi bình luận')}
       </button>
     </form>
   )

@@ -1,7 +1,12 @@
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' })
+import { localeOf, type Lang } from './i18n'
 
-export function formatDate(value: string | null | undefined) {
-  return value ? dateFormat.format(new Date(value)) : ''
+const dateFormats: Record<Lang, Intl.DateTimeFormat> = {
+  vi: new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }),
+  en: new Intl.DateTimeFormat(localeOf('en'), { dateStyle: 'medium' }),
+}
+
+export function formatDate(value: string | null | undefined, lang: Lang = 'vi') {
+  return value ? dateFormats[lang].format(new Date(value)) : ''
 }
 
 const timeFormat = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' })
