@@ -158,6 +158,37 @@ function PostForm({
   })
   const tags = useQuery({ queryKey: ['terms', 'tags'], queryFn: () => publicApi.terms('tags') })
   const series = useQuery({ queryKey: ['my-series'], queryFn: adminApi.mySeries })
+  const seriesParts = useQuery({
+    queryKey: ['series-parts', post.seriesId],
+    queryFn: () => adminApi.seriesParts(post.seriesId!),
+    enabled: Boolean(post.seriesId),
+  })
+  const otherParts = (seriesParts.data ?? []).filter((part) => part.id !== id)
+  const usedOrders = otherParts
+    .map((part) => part.order)
+    .filter((order) => order !== null)
+    .sort((a, b) => a - b)
+  // Picking a series numbers the post as its next part; going back to the saved series keeps
+  // the saved number.
+  async function pickSeries(seriesId: string | null) {
+    const kept = seriesId === initial.seriesId ? initial.seriesOrder : null
+    setPost((current) => ({ ...current, seriesId, seriesOrder: kept }))
+    if (!seriesId || seriesId === initial.seriesId) return
+    const parts = await queryClient
+      .fetchQuery({
+        queryKey: ['series-parts', seriesId],
+        queryFn: () => adminApi.seriesParts(seriesId),
+      })
+      .catch(() => null)
+    if (!parts) return
+    const next =
+      Math.max(0, ...parts.filter((part) => part.id !== id).map((part) => part.order ?? 0)) + 1
+    setPost((current) =>
+      current.seriesId === seriesId && current.seriesOrder === null
+        ? { ...current, seriesOrder: next }
+        : current,
+    )
+  }
   const [newSeries, setNewSeries] = useState('')
   const createSeries = useMutation({
     mutationFn: (title: string) => adminApi.createSeries(title),
@@ -166,7 +197,7 @@ function PostForm({
       setPost((current) => ({
         ...current,
         seriesId: created.id,
-        seriesOrder: current.seriesOrder ?? 1,
+        seriesOrder: 1,
       }))
       await queryClient.invalidateQueries({ queryKey: ['my-series'] })
     },
@@ -593,13 +624,7 @@ function PostForm({
               <legend className="text-sm font-bold">Series</legend>
               <select
                 value={post.seriesId ?? ''}
-                onChange={(e) =>
-                  setPost((current) => ({
-                    ...current,
-                    seriesId: e.target.value || null,
-                    seriesOrder: e.target.value ? (current.seriesOrder ?? 1) : null,
-                  }))
-                }
+                onChange={(e) => void pickSeries(e.target.value || null)}
                 aria-label="Series"
                 className="input py-2 font-normal"
               >
@@ -624,6 +649,15 @@ function PostForm({
                   />
                 </label>
               )}
+              {post.seriesId && seriesParts.isSuccess && (
+                <p className="text-xs text-muted">
+                  {otherParts.length === 0
+                    ? 'Series chưa có bài nào khác.'
+                    : `Series đã có ${otherParts.length} bài khác` +
+                      (usedOrders.length ? ` (số ${usedOrders.join(', ')}).` : '.')}
+                </p>
+              )}
+              {seriesParts.isError && <ErrorMessage error={seriesParts.error} />}
               <div className="flex gap-2">
                 <input
                   value={newSeries}

@@ -901,6 +901,14 @@ export const adminApi = {
     return toSeries(row)
   },
 
+  /** Every post filed under one of the caller's series, drafts included, to number the next part. */
+  async seriesParts(seriesId: string): Promise<{ id: string; order: number | null }[]> {
+    const rows = unwrap(
+      await supabase.from('posts').select('id, series_order').eq('series_id', seriesId),
+    ) as { id: string; series_order: number | null }[]
+    return rows.map((row) => ({ id: row.id, order: row.series_order }))
+  },
+
   async deleteComment(id: string): Promise<void> {
     unwrap(await supabase.from('comments').delete().eq('id', id))
   },
