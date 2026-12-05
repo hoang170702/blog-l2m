@@ -23,6 +23,9 @@ export interface Manifest {
   seedHash: string;
   playerIds: string[];
   handCounts: number[];
+  /** Seat holding 3♠ (card 0), or null when 3♠ is not dealt (2–3 players). */
+  threeSpadesSeat: number | null;
+  /** Who leads the first hand: threeSpadesSeat, or seat 0 when it is null (as rules.ts). */
   starterSeat: number;
 }
 
@@ -298,6 +301,7 @@ export function sortCards(cards: number[]): number[] {
 
 export interface Dealt {
   hands: number[][];
+  threeSpadesSeat: number | null;
   starterSeat: number;
 }
 
@@ -319,7 +323,11 @@ export async function dealHands(
       sortCards(deck.slice(seat * HAND_SIZE, (seat + 1) * HAND_SIZE)),
   );
   const holder = hands.findIndex((hand) => hand.includes(THREE_OF_SPADES));
-  return { hands, starterSeat: holder === -1 ? 0 : holder };
+  return {
+    hands,
+    threeSpadesSeat: holder === -1 ? null : holder,
+    starterSeat: holder === -1 ? 0 : holder,
+  };
 }
 
 // ---------- hand encryption (ECIES: ephemeral ECDH P-256 -> HKDF-SHA256 -> AES-256-GCM) ----------
@@ -409,7 +417,7 @@ export async function createDealResponse(
   }));
   const seed = await computeSeed(request.gameId, roster, request.nonces);
   const seedHash = toHex(await sha256(seed));
-  const { hands, starterSeat } = await dealHands(
+  const { hands, threeSpadesSeat, starterSeat } = await dealHands(
     dealSecret,
     seed,
     request.roster.length,
@@ -419,6 +427,7 @@ export async function createDealResponse(
     seedHash,
     playerIds: request.roster.map((player) => player.playerId),
     handCounts: hands.map((hand) => hand.length),
+    threeSpadesSeat,
     starterSeat,
   };
   const manifestSig = await signText(signKey, canonicalJson(manifest));

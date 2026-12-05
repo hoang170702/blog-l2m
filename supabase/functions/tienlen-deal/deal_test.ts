@@ -211,6 +211,85 @@ Deno.test("starter is the seat holding 3♠ (card 0), and seat 0 when 3♠ is un
   }
 });
 
+Deno.test("threeSpadesSeat is the holder of 3♠, or null when 3♠ is undealt; starterSeat follows it", async () => {
+  let sawNull = false;
+  let sawSeat = false;
+  for (const count of [2, 3, 4]) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const players = await makePlayers(count);
+      const { dealt, seed } = await dealFor(players);
+      const holder = dealt.hands.findIndex((hand) => hand.includes(0));
+      const expected = holder === -1 ? null : holder;
+      assertEquals(
+        dealt.threeSpadesSeat,
+        expected,
+        `threeSpadesSeat for ${count} players`,
+      );
+      assertEquals(
+        dealt.starterSeat,
+        expected ?? 0,
+        `starterSeat for ${count} players`,
+      );
+      if (expected === null) sawNull = true;
+      else sawSeat = true;
+      const signKey = await signingPair();
+      const response = await createDealResponse(
+        {
+          gameId: "room-1",
+          roster: await toPlayerKeys(players),
+          nonces: players.map((p) => p.nonce),
+          seat: 0,
+        },
+        DEAL_SECRET,
+        signKey.signKey,
+      );
+      assertEquals(
+        response.manifest.threeSpadesSeat,
+        expected,
+        "manifest carries threeSpadesSeat",
+      );
+      assertEquals(seed.length, 32, "seed is 32 bytes");
+    }
+  }
+  assert(
+    sawNull && sawSeat,
+    "both the dealt and the undealt cases were exercised",
+  );
+});
+
+Deno.test("the manifest signature covers threeSpadesSeat", async () => {
+  const players = await makePlayers(2);
+  const signKey = await signingPair();
+  const response = await createDealResponse(
+    {
+      gameId: "room-1",
+      roster: await toPlayerKeys(players),
+      nonces: players.map((p) => p.nonce),
+      seat: 0,
+    },
+    DEAL_SECRET,
+    signKey.signKey,
+  );
+  const other = response.manifest.threeSpadesSeat === 1 ? 0 : 1;
+  const moved = { ...response.manifest, threeSpadesSeat: other };
+  assert(
+    await verifyText(
+      signKey.verifyKey,
+      canonicalJson(response.manifest),
+      response.manifestSig,
+    ),
+    "the real manifest verifies",
+  );
+  assert(
+    !(await verifyText(
+      signKey.verifyKey,
+      canonicalJson(moved),
+      response.manifestSig,
+    )),
+    "a moved threeSpadesSeat must not verify",
+  );
+});
+
 Deno.test("hands are sorted ascending by strength (rank * 4 + suit), as rules.ts sorts them", async () => {
   const players = await makePlayers(4);
   const { dealt } = await dealFor(players);

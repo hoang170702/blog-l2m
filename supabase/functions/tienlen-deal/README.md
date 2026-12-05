@@ -93,8 +93,10 @@ hand[seat] = sortCards( deck[13·seat … 13·seat + 12] )   // ascending by str
 
 - 4 players: all 52 cards are dealt. 2 or 3 players: 13 cards each from the
   front of the deck, the rest stay undealt, the same as `rules.ts`.
-- `starterSeat` = the seat holding 3♠ (card 0). If 3♠ is undealt (2 or 3
-  players), `starterSeat` = 0, the same fallback as `rules.ts`.
+- `threeSpadesSeat` = the seat holding 3♠ (card 0), or `null` when 3♠ is undealt
+  (2 or 3 players).
+- `starterSeat` = `threeSpadesSeat`, or 0 when it is `null` (the same fallback
+  as `rules.ts`).
 
 `rules.ts` also has instant wins at deal (four 2s, six pairs, and so on). This
 function does not evaluate them; the game client does so from the hands.
@@ -113,6 +115,7 @@ function does not evaluate them; the game client does so from the hands.
     "seedHash": "9c1e…64 hex chars…",
     "playerIds": ["p0", "p1", "p2", "p3"],
     "handCounts": [13, 13, 13, 13],
+    "threeSpadesSeat": 0,
     "starterSeat": 0
   },
   "manifestSig": "…64-byte ECDSA P1363 signature, base64url…"
@@ -145,7 +148,11 @@ ECDSA signatures are randomized, so the bytes differ between calls. The deal
 1. Recompute the seed and `seedHash` from the room's roster and nonces. Reject
    if they differ.
 2. Verify `manifestSig` over `canonicalJson(manifest)` with the public verify
-   key. Check `playerIds` equals the room's seat order.
+   key. Check `playerIds` equals the room's seat order. Also check `starterSeat`
+   = `threeSpadesSeat` (or 0 when it is `null`). If your own hand holds 3♠ (card
+   0), `threeSpadesSeat` must equal your seat; if `threeSpadesSeat` is `null`,
+   no hand may hold 3♠.
+
 3. Derive the ECDH shared secret with your private key and `hand.epk`, derive
    the AES key, and decrypt with `aad`.
 4. Verify each card's `sig` over
