@@ -72,7 +72,8 @@ function main() {
   }
 
   const env = { ...process.env, BASE_PATH: options.base, NEXT_PUBLIC_BASE_PATH: options.base }
-  if (!options.skipInstall) run('npm', ['ci'], { cwd: source, env })
+  // --ignore-scripts: the checkout's install lifecycle scripts do not run; only the locked packages are installed.
+  if (!options.skipInstall) run('npm', ['ci', '--ignore-scripts'], { cwd: source, env })
   run('npm', ['run', 'export'], { cwd: source, env })
 
   const out = join(source, 'out')
