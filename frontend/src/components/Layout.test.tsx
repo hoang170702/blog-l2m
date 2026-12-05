@@ -1,0 +1,41 @@
+import { screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { App } from '../App'
+import { renderWithProviders } from '../test/render'
+
+// Layout renders the chat dock and the auth state, so mock the same services as App.test.tsx.
+vi.mock('../api/endpoints', async () => ({
+  chatApi: (await import('../test/chat')).chatApiMock,
+  publicApi: {
+    posts: vi.fn().mockResolvedValue({ items: [], page: 1, total: 0, limit: 10 }),
+  },
+  authApi: { currentUser: vi.fn().mockResolvedValue(null) },
+}))
+vi.mock('../lib/supabase', async () => ({
+  RSS_URL: 'https://db.example/functions/v1/feed/rss.xml',
+  supabase: {
+    ...(await import('../test/chat')).realtimeMock,
+    auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    },
+  },
+}))
+
+describe('Layout board game entry', () => {
+  it('links to /games from the desktop nav and the mobile header', async () => {
+    renderWithProviders(<App />, { route: '/' })
+    await waitFor(() =>
+      expect(screen.getAllByRole('link', { name: 'Board game' }).length).toBeGreaterThan(0),
+    )
+    const links = screen.getAllByRole('link', { name: 'Board game' })
+    expect(links).toHaveLength(2)
+    for (const link of links) expect(link).toHaveAttribute('href', '/games')
+  })
+
+  it('opens the games page with the board game iframe', async () => {
+    renderWithProviders(<App />, { route: '/games' })
+    // The nav icons share the title, so look for the frame element itself.
+    await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull())
+    expect(document.querySelector('iframe')?.getAttribute('src')).toMatch(/board-game\/$/)
+  })
+})

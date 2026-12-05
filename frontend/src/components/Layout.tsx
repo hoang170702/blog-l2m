@@ -37,6 +37,16 @@ export function Layout() {
             >
               Trang chủ
             </NavLink>
+            <NavLink
+              to="/games"
+              aria-label="Board game"
+              title="Board game"
+              className={({ isActive }) =>
+                `rounded-full px-3 py-1.5 transition ${isActive ? 'bg-primary/10 text-primary-dark' : 'text-muted hover:text-ink'}`
+              }
+            >
+              🎲
+            </NavLink>
             {user && (
               <NavLink
                 to="/following"
@@ -55,6 +65,15 @@ export function Layout() {
             >
               ✍️ <span className="hidden sm:inline">Viết bài</span>
             </Link>
+            {/* Below sm the desktop nav is hidden, so the games entry sits next to the theme toggle. */}
+            <NavLink
+              to="/games"
+              aria-label="Board game"
+              title="Board game"
+              className="btn-ghost h-10 w-10 p-0 text-base sm:hidden"
+            >
+              🎲
+            </NavLink>
             <ThemeToggle />
             <UserMenu />
           </div>
