@@ -24,6 +24,7 @@ Details and commits are in `plans/2026-11-23-no1-blog-monorepo/` (decisions D34-
 - 2026-11-25 (evening, machine A): read-aloud voice picker (every voice the device offers, Vietnamese first, remembered in `localStorage`); the reading panel renamed "Cỡ chữ & font"; read-aloud seek ("Đoạn x/N" slider), rate/voice changes continue from the current paragraph, and consecutive paragraphs are spoken as one utterance (up to 800 characters, 200 for Chrome "Google" voices) because Edge online voices paused 4-5 s before every utterance.
 - 2026-11-25 (evening): Safari fix: the CSP `connect-src` lacked `wss://<ref>.supabase.co`; Safari (unlike Chrome) does not let an `https:` source cover WebSockets, so the Realtime subscription threw "The operation is insecure" and every page crashed for signed-in Safari users. `connect-src` now lists the `wss://` origin and a refused socket only disables live chat updates.
 - 2026-11-25 (evening): responsive pass at 390/820/1440 px with Playwright screenshots: reader controls become a bottom-left pill below `lg`, dashboard menu scrolls on one line, long member emails wrap, my-posts actions move under the title on phones, guest header fits one row on phones, home shows two columns from `md`, editor shows write and preview side by side only from `2xl`.
+- 2026-12-05: board game on `/games` (🎲 in the header): Caro and Tiến lên from the separate board-game project, exported and copied by `scripts/sync-board-game.mjs` into `frontend/public/board-game/` (generated, committed). Online play has no server: the creator's browser hosts the room over Supabase Realtime (broadcast and presence on the blog's project); joiners use a link with the room code and the host key fingerprint; actions and snapshots are signed; the room ends when the host leaves. Tiến lên online keeps hands secret through the stateless Edge Function `supabase/functions/tienlen-deal` (commit-reveal seed, deterministic deal from a server secret, each hand encrypted to its owner, every card signed). Known limits are listed under Board game below.
 
 ## Accepted direction
 
@@ -54,6 +55,13 @@ Scope: one migration, `submit_comment`, frontend, tests. No backfill: comments h
 - Report a private message to admins (today only block + suspension exist; admins cannot read threads by design, so a report would have to carry the message text).
 - Web Push when the tab is closed; images and reactions; quoting; search in chat; channels per category if the shared room gets noisy; typing indicator via broadcast.
 
+## Board game
+
+- Reconnect to a seat after a reload: the joiner's key pair lives only in memory, so a reloaded guest loses the seat; the host reload ends the room. Persisting the key per room (with the seat's playerId) would fix the guest side; the host side needs the room state persisted too.
+- Rate limit for `tienlen-deal`: the function is stateless and has no limit; a limit belongs at the platform or in a table-backed counter (which would be its first state).
+- Quick match and the public room list over Realtime (today both need the server API, so the online lobby shows them only on the server build).
+- Tiến lên timeouts when the turn timer is 0: the server-side auto-play is not ported to the browser host yet.
+
 ## Writing
 
 - Reading preferences follow-ups: line-height and column-width options; apply the size to the home cards too if readers ask; sync the choice to the account once a settings table exists.
@@ -72,6 +80,7 @@ Scope: one migration, `submit_comment`, frontend, tests. No backfill: comments h
 
 ## Housekeeping
 
+- Blog CSP `font-src 'self'` blocks a `data:` woff2 that Vite inlines into the CSS (seen on every page, in the console). Fix with `font-src 'self' data:` in `frontend/vite.config.ts`, or raise `build.assetsInlineLimit` so the font is not inlined.
 - `deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/`, `.gitlab-ci.yml`, `docs/api.md`, `docs/deploy.md`, `docs/security.md` still describe the removed NestJS/VPS stack (`README.md` and `AGENTS.md` were rewritten for Supabase). Delete or rewrite them.
 - Released 2026-11-25 (machine A): production has every migration up to `20261125180000`, GitHub Pages serves `main`. When `actions/deploy-pages@v4` fails with `Failed to create deployment (status: 500)` (seen twice that night; build fine), re-running the failed job usually fails again; `gh workflow run deploy-pages.yml -R hoang170702/blog-l2m --ref main` worked. The action still runs on Node 20 (deprecated); bump it.
 
