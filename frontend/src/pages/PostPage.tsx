@@ -8,6 +8,8 @@ import { useAuth } from '../auth/AuthContext'
 import { Markdown } from '../components/Markdown'
 import { AuthorChip, TagList } from '../components/PostCard'
 import { ReaderDock } from '../components/ReaderDock'
+import { TranslationNotice } from '../components/TranslationNotice'
+import { useTranslatedPost } from '../lib/useTranslatedPost'
 import { ReportButton } from '../components/ReportButton'
 import { ShareButtons } from '../components/ShareButtons'
 import { Avatar } from '../components/UserMenu'
@@ -17,12 +19,10 @@ import { formatDate } from '../lib/format'
 import { readingMinutes } from '../lib/headings'
 import { CommentSection } from './CommentSection'
 import { NotFoundPage } from './NotFoundPage'
+import { useLang } from '../lib/i18n'
 
 export function PostPage() {
   const { slug = '' } = useParams()
-  const { user } = useAuth()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const {
     data: post,
     error,
@@ -32,8 +32,23 @@ export function PostPage() {
     queryKey: ['post', slug],
     queryFn: () => publicApi.post(slug),
   })
-  useDocumentTitle(post?.title)
   useRecordView(post ? slug : null)
+
+  if (isPending) return <Spinner />
+  if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
+  if (error) return <ErrorMessage error={error} onRetry={() => void refetch()} />
+  return <LoadedPost post={post} />
+}
+
+function LoadedPost({ post: original }: { post: PostDetail }) {
+  const { user } = useAuth()
+  const { t, lang } = useLang()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const slug = original.slug
+  // In EN the title, excerpt and body are machine-translated on demand (D3); nothing is stored.
+  const { shown: post, state: translation } = useTranslatedPost(original, lang)
+  useDocumentTitle(post.title)
 
   const remove = useMutation({
     mutationFn: (id: string) => adminApi.deletePost(id),
@@ -48,10 +63,6 @@ export function PostPage() {
     },
   })
 
-  if (isPending) return <Spinner />
-  if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
-  if (error) return <ErrorMessage error={error} onRetry={() => void refetch()} />
-
   const isAuthor = Boolean(user) && post.author?.id === user?.id
   // The author and admins may delete a post (D38); only the author edits it.
   const canDelete = isAuthor || Boolean(user?.isAdmin)
@@ -59,15 +70,19 @@ export function PostPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <Link to="/" className="text-sm font-semibold text-muted transition hover:text-primary">
-        ← Tất cả bài viết
+        {t('← Tất cả bài viết')}
       </Link>
       {post.hiddenAt && (
         <p
           role="status"
           className="mt-6 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm font-semibold text-warning"
         >
-          Bài này đã bị ẩn bởi quản trị viên từ {formatDate(post.hiddenAt)}. Chỉ bạn và quản trị
-          viên còn xem được.
+          {t(
+            'Bài này đã bị ẩn bởi quản trị viên từ {date}. Chỉ bạn và quản trị viên còn xem được.',
+            {
+              date: formatDate(post.hiddenAt, lang),
+            },
+          )}
         </p>
       )}
       <header className="mt-6 mb-8">
@@ -80,14 +95,14 @@ export function PostPage() {
               {post.category.name}
             </Link>
           )}
-          <span>{formatDate(post.publishedAt)}</span>
-          <span>{readingMinutes(post.content)} phút đọc</span>
-          <span>{post.views} lượt xem</span>
+          <span>{formatDate(post.publishedAt, lang)}</span>
+          <span>{t('{n} phút đọc', { n: readingMinutes(post.content) })}</span>
+          <span>{t('{n} lượt xem', { n: post.views })}</span>
           {canDelete && (
             <span className="ml-auto flex gap-3">
               {isAuthor && (
                 <Link to={`/write/${post.id}`} className="text-primary hover:underline">
-                  ✎ Sửa bài
+                  {t('✎ Sửa bài')}
                 </Link>
               )}
               {canDelete && (
@@ -95,12 +110,12 @@ export function PostPage() {
                   type="button"
                   disabled={remove.isPending}
                   onClick={() => {
-                    if (confirm(`Xoá bài “${post.title}”? Không thể hoàn tác.`))
+                    if (confirm(t('Xoá bài “{title}”? Không thể hoàn tác.', { title: post.title })))
                       remove.mutate(post.id)
                   }}
                   className="text-danger hover:underline"
                 >
-                  Xoá bài
+                  {t('Xoá bài')}
                 </button>
               )}
             </span>
@@ -117,7 +132,7 @@ export function PostPage() {
           <div className="mt-6 flex items-center gap-3">
             <Avatar user={post.author} size="h-10 w-10" />
             <span className="text-sm">
-              <span className="text-muted">Viết bởi </span>
+              <span className="text-muted">{t('Viết bởi')} </span>
               <Link to={`/u/${post.author.id}`} className="font-bold hover:text-primary">
                 {post.author.name}
               </Link>
@@ -125,7 +140,8 @@ export function PostPage() {
           </div>
         )}
       </header>
-      <ReaderDock title={post.title} markdown={post.content} />
+      <ReaderDock title={original.title} markdown={original.content} />
+      <TranslationNotice state={translation} />
       {post.coverImageUrl && (
         <img
           src={post.coverImageUrl}
@@ -162,6 +178,7 @@ function useRecordView(slug: string | null) {
 }
 
 function PostBody({ post }: { post: PostDetail }) {
+  const { t } = useLang()
   const contentRef = useRef<HTMLDivElement>(null)
   const [toc, setToc] = useState<{ id: string; text: string; level: number }[]>([])
 
@@ -180,8 +197,8 @@ function PostBody({ post }: { post: PostDetail }) {
   return (
     <div className="card px-6 py-8 sm:px-10">
       {toc.length >= 2 && (
-        <nav aria-label="Mục lục" className="mb-8 rounded-2xl bg-canvas p-5 text-sm">
-          <p className="mb-2 font-bold">Mục lục</p>
+        <nav aria-label={t('Mục lục')} className="mb-8 rounded-2xl bg-canvas p-5 text-sm">
+          <p className="mb-2 font-bold">{t('Mục lục')}</p>
           <ol className="space-y-1">
             {toc.map((item) => (
               <li key={item.id} className={item.level === 3 ? 'pl-4' : ''}>
@@ -205,6 +222,7 @@ function PostBody({ post }: { post: PostDetail }) {
 
 function LikeButton({ post }: { post: PostDetail }) {
   const { user } = useAuth()
+  const { t } = useLang()
   const queryClient = useQueryClient()
   const likedKey = ['liked', post.id, user?.id]
   const liked = useQuery({
@@ -228,7 +246,7 @@ function LikeButton({ post }: { post: PostDetail }) {
         to="/login"
         state={{ from: `/posts/${post.slug}` }}
         className={className}
-        title="Đăng nhập để thích bài viết"
+        title={t('Đăng nhập để thích bài viết')}
       >
         ♡ {post.likes}
       </Link>
@@ -244,7 +262,7 @@ function LikeButton({ post }: { post: PostDetail }) {
         onClick={() => toggle.mutate(!on)}
         className={`${className} ${on ? 'border-primary bg-primary-soft text-primary-dark' : ''}`}
       >
-        {on ? '♥' : '♡'} {post.likes} lượt thích
+        {on ? '♥' : '♡'} {t('{n} lượt thích', { n: post.likes })}
       </button>
       {toggle.isError && <span className="text-sm text-danger">{toggle.error.message}</span>}
     </span>
@@ -253,6 +271,7 @@ function LikeButton({ post }: { post: PostDetail }) {
 
 function BookmarkButton({ post }: { post: PostDetail }) {
   const { user } = useAuth()
+  const { t } = useLang()
   const queryClient = useQueryClient()
   const key = ['bookmarked', post.id, user?.id]
   const saved = useQuery({
@@ -276,9 +295,9 @@ function BookmarkButton({ post }: { post: PostDetail }) {
         to="/login"
         state={{ from: `/posts/${post.slug}` }}
         className={className}
-        title="Đăng nhập để lưu bài viết"
+        title={t('Đăng nhập để lưu bài viết')}
       >
-        🔖 Lưu
+        {t('🔖 Lưu')}
       </Link>
     )
   }
@@ -292,7 +311,7 @@ function BookmarkButton({ post }: { post: PostDetail }) {
         onClick={() => toggle.mutate(!on)}
         className={`${className} ${on ? 'border-primary bg-primary-soft text-primary-dark' : ''}`}
       >
-        🔖 {on ? 'Đã lưu' : 'Lưu'}
+        🔖 {on ? t('Đã lưu') : t('Lưu')}
       </button>
       {toggle.isError && <span className="text-sm text-danger">{toggle.error.message}</span>}
     </span>
@@ -309,6 +328,7 @@ function SeriesNav({
   current: string
   compact?: boolean
 }) {
+  const { t } = useLang()
   const index = series.parts.findIndex((part) => part.slug === current)
   const prev = index > 0 ? series.parts[index - 1] : null
   const next = index >= 0 && index < series.parts.length - 1 ? series.parts[index + 1] : null
@@ -318,26 +338,21 @@ function SeriesNav({
       className={`card flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-sm ${compact ? 'mt-6' : 'mb-6'}`}
     >
       <span className="text-muted">
-        Thuộc series{' '}
+        {t('Thuộc series')}{' '}
         <Link to={`/series/${series.slug}`} className="font-bold text-ink hover:text-primary">
           {series.title}
         </Link>
-        {index >= 0 && (
-          <>
-            {' '}
-            · Phần {index + 1}/{series.parts.length}
-          </>
-        )}
+        {index >= 0 && <> {t('· Phần {i}/{n}', { i: index + 1, n: series.parts.length })}</>}
       </span>
       <span className="ml-auto flex gap-3 font-semibold">
         {prev && (
           <Link to={`/posts/${prev.slug}`} className="text-primary hover:underline">
-            ← {compact ? prev.title : 'Phần trước'}
+            ← {compact ? prev.title : t('Phần trước')}
           </Link>
         )}
         {next && (
           <Link to={`/posts/${next.slug}`} className="text-primary hover:underline">
-            {compact ? next.title : 'Phần sau'} →
+            {compact ? next.title : t('Phần sau')} →
           </Link>
         )}
       </span>
@@ -346,6 +361,7 @@ function SeriesNav({
 }
 
 function RelatedPosts({ post }: { post: PostDetail }) {
+  const { t } = useLang()
   const related = useQuery({
     queryKey: ['related', post.id],
     queryFn: () => publicApi.related(post),
@@ -353,7 +369,7 @@ function RelatedPosts({ post }: { post: PostDetail }) {
   if (!related.data?.length) return null
   return (
     <section className="mt-12">
-      <h2 className="mb-4 text-2xl font-extrabold">Bài viết liên quan</h2>
+      <h2 className="mb-4 text-2xl font-extrabold">{t('Bài viết liên quan')}</h2>
       <ul className="grid gap-4 sm:grid-cols-3">
         {related.data.map((item) => (
           <li key={item.id} className="card overflow-hidden">

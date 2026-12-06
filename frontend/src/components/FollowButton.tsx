@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { publicApi } from '../api/endpoints'
 import { useAuth } from '../auth/AuthContext'
+import { useLang } from '../lib/i18n'
 
 /** Follow / unfollow an author (D43); hidden on your own page, a login link when signed out. */
 export function FollowButton({ authorId }: { authorId: string }) {
   const { user } = useAuth()
+  const { t } = useLang()
   const queryClient = useQueryClient()
   const key = ['following', authorId, user?.id]
   const following = useQuery({
@@ -28,7 +30,7 @@ export function FollowButton({ authorId }: { authorId: string }) {
   if (!user) {
     return (
       <Link to="/login" state={{ from: `/u/${authorId}` }} className={className}>
-        + Theo dõi
+        {t('+ Theo dõi')}
       </Link>
     )
   }
@@ -42,7 +44,7 @@ export function FollowButton({ authorId }: { authorId: string }) {
         onClick={() => toggle.mutate(!on)}
         className={`${className} ${on ? 'border-primary bg-primary-soft text-primary-dark' : ''}`}
       >
-        {on ? '✓ Đang theo dõi' : '+ Theo dõi'}
+        {on ? t('✓ Đang theo dõi') : t('+ Theo dõi')}
       </button>
       {toggle.isError && <span className="text-sm text-danger">{toggle.error.message}</span>}
     </span>

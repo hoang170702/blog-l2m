@@ -2,8 +2,10 @@ import { Link } from 'react-router'
 import type { PostSummary } from '../api/types'
 import { formatDate } from '../lib/format'
 import { Avatar } from './UserMenu'
+import { useLang } from '../lib/i18n'
 
 export function PostCard({ post }: { post: PostSummary }) {
+  const { lang } = useLang()
   return (
     <article className="card group flex flex-col overflow-hidden transition duration-300 hover:border-primary/40 hover:shadow-glow">
       <Link
@@ -36,7 +38,7 @@ export function PostCard({ post }: { post: PostSummary }) {
             </Link>
           )}
           {post.author && <AuthorChip author={post.author} />}
-          <span>{formatDate(post.publishedAt)}</span>
+          <span>{formatDate(post.publishedAt, lang)}</span>
         </div>
         <h2 className="font-display text-xl leading-tight font-bold text-pretty">
           <Link to={`/posts/${post.slug}`} className="transition hover:text-primary">

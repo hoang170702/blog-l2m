@@ -1,3 +1,4 @@
+import { useLang } from '../lib/i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 // The board game is a static export copied to public/board-game by scripts/sync-board-game.mjs.
@@ -5,12 +6,15 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 const GAME_URL = `${import.meta.env.BASE_URL}board-game/`
 
 export function GamesPage() {
+  const { t } = useLang()
   useDocumentTitle('Board game')
   return (
     <section className="flex flex-col gap-6">
       <header>
         <h1 className="text-3xl font-extrabold md:text-4xl">Board game</h1>
-        <p className="mt-2 text-muted">Cờ caro và Tiến lên — chơi với máy hoặc cùng bạn bè.</p>
+        <p className="mt-2 text-muted">
+          {t('Cờ caro và Tiến lên — chơi với máy hoặc cùng bạn bè.')}
+        </p>
       </header>
       <iframe
         src={GAME_URL}
@@ -25,7 +29,7 @@ export function GamesPage() {
         rel="noopener"
         className="self-start text-sm font-semibold text-primary transition hover:text-primary-hover"
       >
-        Mở toàn màn hình ↗
+        {t('Mở toàn màn hình ↗')}
       </a>
     </section>
   )

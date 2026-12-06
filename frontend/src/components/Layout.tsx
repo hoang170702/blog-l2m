@@ -4,8 +4,10 @@ import { useAuth } from '../auth/AuthContext'
 import { RSS_URL } from '../lib/supabase'
 import { Brand } from './Brand'
 import { ChatDock } from './chat/ChatDock'
+import { LanguageToggle } from './LanguageToggle'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
+import { useLang } from '../lib/i18n'
 
 const year = new Date().getFullYear()
 
@@ -26,6 +28,7 @@ export function Layout() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [q, setQ] = useState('')
+  const { t } = useLang()
 
   function onSearch(event: FormEvent) {
     event.preventDefault()
@@ -37,7 +40,7 @@ export function Layout() {
       <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/80 backdrop-blur-md">
         {/* Below lg the search box is its own full-width row on purpose (UI review row 2). */}
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-          <Link to="/" aria-label="L2M Blog — trang chủ">
+          <Link to="/" aria-label={t('L2M Blog — trang chủ')}>
             <Brand />
           </Link>
           <nav className="hidden items-center gap-1 text-sm font-semibold sm:flex">
@@ -48,7 +51,7 @@ export function Layout() {
                 `rounded-full px-3 py-1.5 transition ${isActive ? 'bg-primary/10 text-primary-dark' : 'text-muted hover:text-ink'}`
               }
             >
-              Trang chủ
+              {t('Trang chủ')}
             </NavLink>
             <GamesLink
               className={({ isActive }) =>
@@ -62,7 +65,7 @@ export function Layout() {
                   `rounded-full px-3 py-1.5 transition ${isActive ? 'bg-primary/10 text-primary-dark' : 'text-muted hover:text-ink'}`
                 }
               >
-                Đang theo dõi
+                {t('Đang theo dõi')}
               </NavLink>
             )}
           </nav>
@@ -71,10 +74,12 @@ export function Layout() {
               to={user ? '/write' : '/login'}
               className={`btn-primary py-2 ${user ? '' : 'hidden sm:inline-flex'}`}
             >
-              ✍️ <span className="hidden sm:inline">Viết bài</span>
+              ✍️ <span className="hidden sm:inline">{t('Viết bài')}</span>
             </Link>
             {/* Below sm the desktop nav is hidden, so the games entry sits next to the theme toggle. */}
             <GamesLink className="btn-ghost h-10 w-10 p-0 text-base sm:hidden" />
+            <LanguageToggle />
+
             <ThemeToggle />
             <UserMenu />
           </div>
@@ -87,8 +92,8 @@ export function Layout() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm bài viết…"
-              aria-label="Tìm bài viết"
+              placeholder={t('Tìm bài viết…')}
+              aria-label={t('Tìm bài viết')}
               className="input rounded-full py-2 text-sm"
             />
           </form>
@@ -104,7 +109,7 @@ export function Layout() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:px-6">
           <Brand compact />
           <span>
-            © {year} · Viết, lưu giữ và chia sẻ ·{' '}
+            © {year} · {t('Viết, lưu giữ và chia sẻ')} ·{' '}
             <a href={RSS_URL} className="font-semibold transition hover:text-primary">
               RSS
             </a>

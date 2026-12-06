@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { publicApi } from '../api/endpoints'
 import type { User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { useLang } from '../lib/i18n'
 
 export function Avatar({
   user,
@@ -32,6 +33,7 @@ export function Avatar({
 /** Header account control: "Đăng nhập" when signed out, avatar + dropdown when signed in. */
 export function UserMenu() {
   const { user, loading, logout } = useAuth()
+  const { t } = useLang()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -66,7 +68,7 @@ export function UserMenu() {
   if (!user) {
     return (
       <Link to="/login" className="btn-ghost py-2">
-        Đăng nhập
+        {t('Đăng nhập')}
       </Link>
     )
   }
@@ -80,7 +82,9 @@ export function UserMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={unread.data ? `Tài khoản, ${unread.data} thông báo mới` : 'Tài khoản'}
+        aria-label={
+          unread.data ? t('Tài khoản, {n} thông báo mới', { n: unread.data }) : t('Tài khoản')
+        }
         className="relative flex items-center gap-2 rounded-full transition hover:opacity-90"
       >
         <Avatar user={user} />
@@ -100,28 +104,29 @@ export function UserMenu() {
             <p className="truncate text-xs text-muted">{user.email}</p>
             {user.isAdmin && (
               <span className="mt-1 inline-flex rounded-full bg-secondary-soft px-2 py-0.5 text-xs font-bold text-secondary-dark">
-                Quản trị viên
+                {t('Quản trị viên')}
               </span>
             )}
           </div>
           <div className="pt-2" onClick={() => setOpen(false)}>
             <Link role="menuitem" to="/dashboard" className={item}>
-              Tổng quan
+              {t('Tổng quan')}
             </Link>
             <Link role="menuitem" to="/dashboard/posts" className={item}>
-              Bài viết của tôi
+              {t('Bài viết của tôi')}
             </Link>
             <Link role="menuitem" to="/write" className={item}>
-              Viết bài mới
+              {t('Viết bài mới')}
             </Link>
             <Link role="menuitem" to="/dashboard/notifications" className={item}>
-              Thông báo{unread.data ? ` (${unread.data})` : ''}
+              {t('Thông báo')}
+              {unread.data ? ` (${unread.data})` : ''}
             </Link>
             <Link role="menuitem" to="/dashboard/saved" className={item}>
-              Bài đã lưu
+              {t('Bài đã lưu')}
             </Link>
             <Link role="menuitem" to="/dashboard/profile" className={item}>
-              Hồ sơ của tôi
+              {t('Hồ sơ của tôi')}
             </Link>
             <button
               role="menuitem"
@@ -132,7 +137,7 @@ export function UserMenu() {
                 navigate('/')
               }}
             >
-              Đăng xuất
+              {t('Đăng xuất')}
             </button>
           </div>
         </div>

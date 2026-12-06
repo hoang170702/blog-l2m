@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { routes } from './App'
 import { AuthProvider } from './auth/AuthContext'
+import { applyLang, getLang } from './lib/i18n'
+import { LangProvider } from './lib/LangProvider'
 import { applyPrefs, getPrefs } from './lib/readingPrefs'
 import { applyTheme, getTheme } from './lib/theme'
 import './index.css'
@@ -11,6 +13,7 @@ import './index.css'
 // Before the first paint, so the page does not flash light or in the default font.
 applyTheme(getTheme())
 applyPrefs(getPrefs())
+applyLang(getLang())
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
@@ -25,9 +28,11 @@ const router = createBrowserRouter(routes, {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <LangProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </LangProvider>
     </QueryClientProvider>
   </StrictMode>,
 )

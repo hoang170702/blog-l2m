@@ -105,6 +105,7 @@ function openPost(user: User | null = null) {
 beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
+  localStorage.removeItem('lang')
 })
 
 describe('App', () => {
@@ -457,5 +458,29 @@ describe('App', () => {
     api.comments.mockResolvedValue([])
     renderWithProviders(<App />, { route: '/posts/missing' })
     expect(await screen.findByRole('heading', { name: '404' })).toBeInTheDocument()
+  })
+
+  it('translates the post on device when the reader switches to English', async () => {
+    const translate = vi.fn(async (text: string) => `[en] ${text}`)
+    vi.stubGlobal('Translator', {
+      availability: async () => 'available',
+      create: async () => ({ translate }),
+    })
+    try {
+      openPost()
+      expect(await screen.findByRole('heading', { name: 'Hello world' })).toBeInTheDocument()
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'Chuyển sang tiếng Anh' }))
+      // Interface first, then the content once the device translator answers.
+      expect(screen.getByRole('link', { name: '← All posts' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: '[en] Hello world' })).toBeInTheDocument()
+      expect(screen.getByText('Machine translation from Vietnamese')).toBeInTheDocument()
+      expect(translate).toHaveBeenCalledWith('Hello world')
+      await user.click(screen.getByRole('button', { name: 'Show original' }))
+      expect(await screen.findByRole('heading', { name: 'Hello world' })).toBeInTheDocument()
+      expect(localStorage.getItem('lang')).toBe('vi')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
