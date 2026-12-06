@@ -25,11 +25,28 @@ export interface DealConfig {
   signKey: CryptoKey;
 }
 
-/** Reads the two secrets. Returns null when either is missing or malformed. */
-export async function loadConfig(env: Env): Promise<DealConfig | null> {
+/** The config parsed from one pair of secret strings, kept so the signing key is imported once. */
+let memo: { key: string; config: Promise<DealConfig | null> } | null = null;
+
+/**
+ * Reads the two secrets. Returns null when either is missing or malformed. The parsed config is
+ * reused while both strings stay the same; a changed secret is parsed again.
+ */
+export function loadConfig(env: Env): Promise<DealConfig | null> {
   const secretText = env("TIENLEN_DEAL_SECRET");
   const keyText = env("TIENLEN_SIGN_KEY");
-  if (!secretText || !keyText) return null;
+  if (!secretText || !keyText) return Promise.resolve(null);
+  const key = JSON.stringify([secretText, keyText]);
+  if (memo?.key !== key) {
+    memo = { key, config: parseConfig(secretText, keyText) };
+  }
+  return memo.config;
+}
+
+async function parseConfig(
+  secretText: string,
+  keyText: string,
+): Promise<DealConfig | null> {
   try {
     const dealSecret = Uint8Array.from(
       atob(secretText),

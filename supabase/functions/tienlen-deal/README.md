@@ -222,7 +222,9 @@ only if anonymous calls are needed; the cryptography does not depend on it.
 
 Local serving: `npx supabase functions serve tienlen-deal --env-file <file>`.
 
-When the dealer keys change, run these before the board-game sync and the push, in this order: secrets, deploy, sync with the matching public verify key (blog README, Board game).
+When the dealer keys change, run these before the board-game sync and the push,
+in this order: secrets, deploy, sync with the matching public verify key (blog
+README, Board game).
 
 ## Tests
 
