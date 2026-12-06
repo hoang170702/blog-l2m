@@ -1,11 +1,11 @@
-import { useCallback, useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { RSS_URL } from '../lib/supabase'
 import { Brand } from './Brand'
 import { ChatDock } from './chat/ChatDock'
 import { GamesLauncher } from './GamesLauncher'
-import { GamesOverlay, requestGamesFullscreen } from './GamesOverlay'
+import { GAME_URL } from './games'
 import { LanguageToggle } from './LanguageToggle'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
@@ -13,34 +13,25 @@ import { useLang } from '../lib/i18n'
 
 const year = new Date().getFullYear()
 
-/** The board game entry: the desktop nav and the small-screen toolbar both link to it. */
-function GamesLink({
-  className,
-}: {
-  className: string | ((state: { isActive: boolean }) => string)
-}) {
+/** The board game entry in the header: opens the game page in a new tab. */
+function GamesLink({ className }: { className: string }) {
   return (
-    <NavLink
-      to="/games"
-      onClick={requestGamesFullscreen}
+    <a
+      href={GAME_URL}
+      target="_blank"
+      rel="noopener"
       aria-label="Board game"
       title="Board game"
       className={className}
     >
       🎲
-    </NavLink>
+    </a>
   )
 }
 
 export function Layout() {
   const navigate = useNavigate()
-  const { pathname, key } = useLocation()
   const { user } = useAuth()
-  // Back to where the game was opened from; a direct visit to /games returns home.
-  const closeGames = useCallback(() => {
-    if (key !== 'default') navigate(-1)
-    else navigate('/', { replace: true })
-  }, [key, navigate])
   const [q, setQ] = useState('')
   const { t } = useLang()
 
@@ -67,11 +58,7 @@ export function Layout() {
             >
               {t('Trang chủ')}
             </NavLink>
-            <GamesLink
-              className={({ isActive }) =>
-                `rounded-full px-3 py-1.5 transition ${isActive ? 'bg-primary/10 text-primary-dark' : 'text-muted hover:text-ink'}`
-              }
-            />
+            <GamesLink className="rounded-full px-3 py-1.5 text-muted transition hover:text-ink" />
             {user && (
               <NavLink
                 to="/following"
@@ -120,7 +107,6 @@ export function Layout() {
 
       <GamesLauncher />
       <ChatDock />
-      {pathname === '/games' && <GamesOverlay onClose={closeGames} />}
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:px-6">
           <Brand compact />

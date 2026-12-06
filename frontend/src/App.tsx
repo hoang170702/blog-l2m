@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { Spinner } from './components/Status'
 import { HomePage } from './pages/HomePage'
+import { GamesRedirect } from './components/games'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 // Markdown rendering and the signed-in area are loaded on demand so the home page stays light.
@@ -73,8 +74,8 @@ export const routes: RouteObject[] = [
       { path: 'u/:id', element: <HomePage mode="author" /> },
       { path: 'following', element: <HomePage mode="following" /> },
       { path: 'series/:slug', element: <HomePage mode="series" /> },
-      // The Layout shows the board game over the whole window; the home page stays behind it.
-      { path: 'games', element: <HomePage /> },
+      // Old links to the games page go straight to the game (it opens in a new tab from the header).
+      { path: 'games', element: <GamesRedirect /> },
       { path: 'posts/:slug', element: page(<PostPage />) },
       { path: 'chat', element: <RequireAuth>{page(<ChatPage />)}</RequireAuth> },
       { path: 'chat/:threadId', element: <RequireAuth>{page(<ChatPage />)}</RequireAuth> },

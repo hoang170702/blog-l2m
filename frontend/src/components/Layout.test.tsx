@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { renderWithProviders } from '../test/render'
@@ -22,42 +22,25 @@ vi.mock('../lib/supabase', async () => ({
 }))
 
 describe('Layout board game entry', () => {
-  it('links to /games from the desktop nav and the mobile header', async () => {
+  it('opens the game page in a new tab from the header icons and the floating button', async () => {
     renderWithProviders(<App />, { route: '/' })
-    await waitFor(() =>
-      expect(screen.getAllByRole('link', { name: 'Board game' }).length).toBeGreaterThan(0),
-    )
-    const links = screen.getAllByRole('link', { name: 'Board game' })
-    expect(links).toHaveLength(2)
-    for (const link of links) expect(link).toHaveAttribute('href', '/games')
+    const header = await screen.findAllByRole('link', { name: 'Board game' })
+    expect(header).toHaveLength(2)
+    const floating = await screen.findByRole('link', { name: 'Mở board game' })
+    for (const link of [...header, floating]) {
+      expect(link.getAttribute('href')).toMatch(/board-game\/$/)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener')
+    }
+    expect(document.querySelector('iframe')).toBeNull()
   })
 
-  it('shows a floating board game button except on the games page', async () => {
-    const home = renderWithProviders(<App />, { route: '/' })
-    const button = await screen.findByRole('link', { name: 'Mở board game' })
-    expect(button).toHaveAttribute('href', '/games')
-    home.unmount()
+  it('sends old /games links to the game page', async () => {
+    const replace = vi.fn()
+    vi.stubGlobal('location', { ...window.location, replace })
     renderWithProviders(<App />, { route: '/games' })
-    await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull())
-    expect(screen.queryByRole('link', { name: 'Mở board game' })).toBeNull()
-  })
-
-  it('shows /games as a full-window overlay with the board game', async () => {
-    renderWithProviders(<App />, { route: '/games' })
-    const dialog = await screen.findByRole('dialog', { name: 'Board game' })
-    expect(dialog.className).toContain('fixed inset-0')
-    expect(dialog.querySelector('iframe')?.getAttribute('src')).toMatch(/board-game\/$/)
-  })
-
-  it('asks for browser full screen when the dice is clicked and closes back home', async () => {
-    const request = vi.fn().mockResolvedValue(undefined)
-    document.documentElement.requestFullscreen = request
-    renderWithProviders(<App />, { route: '/' })
-    fireEvent.click(await screen.findByRole('link', { name: 'Mở board game' }))
-    expect(request).toHaveBeenCalledTimes(1)
-    await screen.findByRole('dialog', { name: 'Board game' })
-    fireEvent.click(screen.getByRole('button', { name: 'Đóng board game' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Board game' })).toBeNull())
-    expect(await screen.findByRole('link', { name: 'Mở board game' })).toBeInTheDocument()
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1))
+    expect(replace.mock.calls[0][0]).toMatch(/board-game\/$/)
+    vi.unstubAllGlobals()
   })
 })
