@@ -5,6 +5,7 @@ import { RSS_URL } from '../lib/supabase'
 import { Brand } from './Brand'
 import { ChatDock } from './chat/ChatDock'
 import { GamesLauncher } from './GamesLauncher'
+import { GamesIcon } from './GamesIcon'
 import { GAME_URL } from './games'
 import { LanguageToggle } from './LanguageToggle'
 import { ThemeToggle } from './ThemeToggle'
@@ -24,7 +25,7 @@ function GamesLink({ className }: { className: string }) {
       title="Board game"
       className={className}
     >
-      🎲
+      <GamesIcon size={24} />
     </a>
   )
 }
