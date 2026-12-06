@@ -67,7 +67,7 @@ export const en: Record<string, string> = {
   // Games page
   'Cờ caro và Tiến lên — chơi với máy hoặc cùng bạn bè.':
     'Caro and Tiến lên — play against the computer or with friends.',
-  '⛶ Toàn màn hình': '⛶ Full screen',
+  'Đóng board game': 'Close the board game',
   'Mở board game': 'Open the board game',
   'Tìm bài viết': 'Search posts',
   'Tìm bài viết…': 'Search posts…',
