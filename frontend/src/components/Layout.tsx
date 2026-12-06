@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { RSS_URL } from '../lib/supabase'
 import { Brand } from './Brand'
 import { ChatDock } from './chat/ChatDock'
+import { GamesLauncher } from './GamesLauncher'
 import { LanguageToggle } from './LanguageToggle'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
@@ -104,6 +105,7 @@ export function Layout() {
         <Outlet />
       </main>
 
+      <GamesLauncher />
       <ChatDock />
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:px-6">

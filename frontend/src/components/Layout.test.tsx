@@ -32,6 +32,16 @@ describe('Layout board game entry', () => {
     for (const link of links) expect(link).toHaveAttribute('href', '/games')
   })
 
+  it('shows a floating board game button except on the games page', async () => {
+    const home = renderWithProviders(<App />, { route: '/' })
+    const button = await screen.findByRole('link', { name: 'Mở board game' })
+    expect(button).toHaveAttribute('href', '/games')
+    home.unmount()
+    renderWithProviders(<App />, { route: '/games' })
+    await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull())
+    expect(screen.queryByRole('link', { name: 'Mở board game' })).toBeNull()
+  })
+
   it('opens the games page with the board game iframe', async () => {
     renderWithProviders(<App />, { route: '/games' })
     // The nav icons share the title, so look for the frame element itself.
