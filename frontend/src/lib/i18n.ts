@@ -64,6 +64,10 @@ export const en: Record<string, string> = {
   'Trang chủ': 'Home',
   'Đang theo dõi': 'Following',
   'Viết bài': 'Write',
+  // Games page
+  'Cờ caro và Tiến lên — chơi với máy hoặc cùng bạn bè.':
+    'Caro and Tiến lên — play against the computer or with friends.',
+  'Mở toàn màn hình ↗': 'Open full screen ↗',
   'Tìm bài viết': 'Search posts',
   'Tìm bài viết…': 'Search posts…',
   'Viết, lưu giữ và chia sẻ': 'Write, keep and share',

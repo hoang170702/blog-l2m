@@ -1,0 +1,3 @@
+board-game source commit: 3c7aad3ff0c01a6351ba5754c5f9562de8c835bf
+base path: /blog-l2m/board-game
+synced: 2026-12-06T03:40:07.281Z

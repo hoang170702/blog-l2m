@@ -43,3 +43,19 @@ Content translation: `src/lib/translate.ts` (`splitMarkdown`, `translateTexts`, 
 Chat: `chatApi` in `src/api/endpoints.ts` and `src/lib/chat.ts`. One realtime channel (`messages`, `postgres_changes` INSERT/DELETE) per mounted room or dock; row-level security decides which rows a subscriber receives, so the client never filters by thread for security, only for display. A live insert carries no profile join, so the row is re-fetched by id. Presence uses a second channel `room-presence` keyed by user id. Unread: private threads come from the `dm_inbox()` RPC (`read_a/read_b` marks, polled every 30 s and on every insert); the shared room uses `localStorage['chat-read-room']`. Tests mock the client with `src/test/chat.ts` (`chatApiMock`, `realtimeMock`); any test that renders the `Layout` with a signed-in user needs both, because the dock mounts there.
 
 Reading preferences: `src/lib/readingPrefs.ts` stores `{ font, size }` in `localStorage['reading-prefs']` and applies `data-font` on `<html>` (swaps `--font-sans`) plus `--reader-size` (read by `.reader .prose-lg` and `.reader-text`). Fonts are self-hosted through `@fontsource` because the CSP has `font-src 'self'`; every `@font-face` carries a `unicode-range`, so a font downloads only when selected. To add a font: install its `@fontsource` package (needs a `vietnamese` subset), `@import` it in `src/index.css`, add a `[data-font='<id>']` block setting `--font-sans`, and add the row to `FONTS` in `readingPrefs.ts`.
+
+## Board game page (`/games`)
+
+`/games` embeds the static export of the board game in a same-origin iframe, and the header has a 🎲 link to it. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
+
+```sh
+node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the repository root
+```
+
+The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. Options: `--base <path>` (default `/blog-l2m/board-game`), `--skip-install`.
+
+To preview the blog with the game locally under the same base:
+
+```sh
+VITE_BASE_PATH=/blog-l2m/ npm run build && npx vite preview --base /blog-l2m/
+```

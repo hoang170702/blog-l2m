@@ -11,6 +11,19 @@ import { useLang } from '../lib/i18n'
 
 const year = new Date().getFullYear()
 
+/** The board game entry: the desktop nav and the small-screen toolbar both link to it. */
+function GamesLink({
+  className,
+}: {
+  className: string | ((state: { isActive: boolean }) => string)
+}) {
+  return (
+    <NavLink to="/games" aria-label="Board game" title="Board game" className={className}>
+      🎲
+    </NavLink>
+  )
+}
+
 export function Layout() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -40,6 +53,11 @@ export function Layout() {
             >
               {t('Trang chủ')}
             </NavLink>
+            <GamesLink
+              className={({ isActive }) =>
+                `rounded-full px-3 py-1.5 transition ${isActive ? 'bg-primary/10 text-primary-dark' : 'text-muted hover:text-ink'}`
+              }
+            />
             {user && (
               <NavLink
                 to="/following"
@@ -58,7 +76,10 @@ export function Layout() {
             >
               ✍️ <span className="hidden sm:inline">{t('Viết bài')}</span>
             </Link>
+            {/* Below sm the desktop nav is hidden, so the games entry sits next to the theme toggle. */}
+            <GamesLink className="btn-ghost h-10 w-10 p-0 text-base sm:hidden" />
             <LanguageToggle />
+
             <ThemeToggle />
             <UserMenu />
           </div>

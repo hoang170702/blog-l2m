@@ -18,6 +18,7 @@ A multi-author Vietnamese blog: a static React single-page app that talks direct
 - English reading mode: an EN/VI switch in the header. Vietnamese is the only stored language; in EN the public interface comes from a dictionary in the code and a post's title, excerpt and body are machine-translated **on demand, never stored**: on the device when the browser has the Translator API (Chrome 138+), else through the `translate` Edge Function (Google Cloud Translation, free up to 500k characters a month), else a link to Google Translate. Code blocks, comments and chat stay as written.
 - Member chat: signed-in members get a floating 💬 button (and `/chat`) with one shared room and private 1-1 threads, live through Supabase Realtime, with "n online" presence. Messages go through the profanity mask and a 20-per-minute limit; the room keeps 90 days. A member can block another member (no thread, no messages from them). Admins may delete room messages but **cannot read private threads**; suspension removes chat entirely. Guests see nothing.
 - RSS feed and `sitemap.xml`.
+- Board game (🎲 in the header, `/games`): Caro and Tiến lên from the separate board-game project, embedded with a "Mở toàn màn hình" link. Local play needs nothing. Online rooms run in the creator's browser over Supabase Realtime; friends join with the room link, which carries the room code and the host's key fingerprint. Tiến lên online keeps hands secret through the `tienlen-deal` Edge Function. A room ends when its host leaves, and a reload loses your seat (see Board game, below).
 
 **Authors** (sign in with Google or GitHub; the first sign-in creates the account)
 - Markdown editor with toolbar, shortcuts, live preview and one cover image per post (cropped to 16:9 in the browser).
@@ -204,6 +205,32 @@ The EN mode works without any setup (device translation in Chrome, a Google Tran
    ```
 
    (or `psql "$DIRECT_URL" -v "email=you@example.com" -f scripts/bootstrap-site-admin.sql`). Sign out and in again; the dashboard menu then shows **Quản trị**. Revoke with `scripts/revoke-site-admin.sql`.
+
+## Board game
+
+The board game is a separate project (`https://gitea.com/hoang170702/board-game`, Next.js). Its static export is copied into the blog by a script, built for the blog's base path `/blog-l2m/board-game`. The copy in `frontend/public/board-game/` is generated and committed: never edit it by hand. Update it from a clean checkout of the game:
+
+```bash
+node scripts/sync-board-game.mjs --source <board-game checkout>   # --base defaults to /blog-l2m/board-game
+```
+
+The sync needs these in the environment, so online play works in the copy:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the same public values as the blog |
+| `NEXT_PUBLIC_TIENLEN_DEAL_VERIFY_KEY` | the public ECDSA JWK of the dealer (printed by `gen-keys.ts`, see `supabase/functions/tienlen-deal/README.md`) |
+
+Local play (Caro, Tiến lên against bots or on one screen) needs none of them. Caro online needs only the Supabase pair.
+
+**Release order when the dealer changes** (new or rotated keys): the function must already run with the matching keys before clients are built against its public key.
+
+1. Set the secrets (`TIENLEN_DEAL_SECRET`, `TIENLEN_SIGN_KEY`): `npx supabase secrets set --env-file <file>`, then delete the file.
+2. Deploy the function: `npx supabase functions deploy tienlen-deal`.
+3. Sync the game with the matching `NEXT_PUBLIC_TIENLEN_DEAL_VERIFY_KEY`.
+4. Push `main` as in the usual release (no database migration is part of this feature).
+
+A game-only update skips steps 1 and 2. The function stores nothing and has no database tables; its limits (the operator can compute every deal, no rate limit, a changed signing key invalidates old signatures) are in its README.
 
 ## Maintenance
 
