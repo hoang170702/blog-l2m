@@ -23,7 +23,7 @@ A Vietnamese blog: Vite + React SPA on GitHub Pages, data in Supabase (Postgres 
 | `supabase/functions/tienlen-deal/` | Stateless Edge Function that deals Tiến lên hands (commit-reveal seed, encrypted hands, signed cards); no tables | its `README.md` |
 | `scripts/sync-board-game.mjs` | Builds the board game's static export for `/blog-l2m/board-game` from a clean checkout and copies it into `frontend/public/board-game/` | README, Board game |
 | `frontend/public/board-game/` | Generated copy of the board game export (committed); do not edit by hand | — |
-| `frontend/src/components/GamesOverlay.tsx`, `GamesLauncher.tsx` | `/games` shows the board game over the whole window (same-origin iframe, browser full screen on open); floating 🎲 button bottom-left and 🎲 header icons open it | — |
+| `frontend/src/components/games.tsx`, `GamesLauncher.tsx` | Board game entry: the floating 🎲 button (bottom-left) and the 🎲 header icons open `board-game/` in a new tab; old `/games` links redirect there | — |
 | `scripts/` | `test-db-embedded.mjs` (PGlite + pgTAP, no Docker), admin grant/revoke SQL, `cleanup-unused-images.mjs` | — |
 | `docs/ideas.md` | Done log by date, accepted direction, backlog, known gaps | yes |
 | `plans/` | Plan bundles (workflow-record v4) for the `$plan`/`$execute` skills: `2026-11-23-no1-blog-monorepo` (everything so far, tracker `PLAN-20261123-blog-monorepo`), `2026-11-25-no1-audio`, `2026-11-25-no2-reading-prefs`, `2026-11-25-no3-chat`, `2026-11-26-no1-translate` | `index.md` + `evidence.md` of the monorepo bundle for history and machine notes |
