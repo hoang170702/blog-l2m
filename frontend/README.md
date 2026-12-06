@@ -46,7 +46,7 @@ Reading preferences: `src/lib/readingPrefs.ts` stores `{ font, size }` in `local
 
 ## Board game page (`/games`)
 
-The board game is the static export served at `board-game/`. The floating 🎲 button (bottom-left) and the header 🎲 icons open it in a new tab (`components/games.tsx`, `GamesLauncher.tsx`); the old `/games` route redirects there. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
+The board game is the static export served at `board-game/`. The floating button (bottom-left) and the header icons (`GamesIcon`: caro board, playing cards and a chess knight) open it in a new tab (`components/games.tsx`, `GamesLauncher.tsx`); the old `/games` route redirects there. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
 
 ```sh
 node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the repository root
