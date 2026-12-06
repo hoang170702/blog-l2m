@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useCallback, useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { RSS_URL } from '../lib/supabase'
 import { Brand } from './Brand'
 import { ChatDock } from './chat/ChatDock'
 import { GamesLauncher } from './GamesLauncher'
+import { GamesOverlay, requestGamesFullscreen } from './GamesOverlay'
 import { LanguageToggle } from './LanguageToggle'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
@@ -19,7 +20,13 @@ function GamesLink({
   className: string | ((state: { isActive: boolean }) => string)
 }) {
   return (
-    <NavLink to="/games" aria-label="Board game" title="Board game" className={className}>
+    <NavLink
+      to="/games"
+      onClick={requestGamesFullscreen}
+      aria-label="Board game"
+      title="Board game"
+      className={className}
+    >
       🎲
     </NavLink>
   )
@@ -27,7 +34,13 @@ function GamesLink({
 
 export function Layout() {
   const navigate = useNavigate()
+  const { pathname, key } = useLocation()
   const { user } = useAuth()
+  // Back to where the game was opened from; a direct visit to /games returns home.
+  const closeGames = useCallback(() => {
+    if (key !== 'default') navigate(-1)
+    else navigate('/', { replace: true })
+  }, [key, navigate])
   const [q, setQ] = useState('')
   const { t } = useLang()
 
@@ -107,6 +120,7 @@ export function Layout() {
 
       <GamesLauncher />
       <ChatDock />
+      {pathname === '/games' && <GamesOverlay onClose={closeGames} />}
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:px-6">
           <Brand compact />

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { renderWithProviders } from '../test/render'
@@ -42,10 +42,22 @@ describe('Layout board game entry', () => {
     expect(screen.queryByRole('link', { name: 'Mở board game' })).toBeNull()
   })
 
-  it('opens the games page with the board game iframe', async () => {
+  it('shows /games as a full-window overlay with the board game', async () => {
     renderWithProviders(<App />, { route: '/games' })
-    // The nav icons share the title, so look for the frame element itself.
-    await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull())
-    expect(document.querySelector('iframe')?.getAttribute('src')).toMatch(/board-game\/$/)
+    const dialog = await screen.findByRole('dialog', { name: 'Board game' })
+    expect(dialog.className).toContain('fixed inset-0')
+    expect(dialog.querySelector('iframe')?.getAttribute('src')).toMatch(/board-game\/$/)
+  })
+
+  it('asks for browser full screen when the dice is clicked and closes back home', async () => {
+    const request = vi.fn().mockResolvedValue(undefined)
+    document.documentElement.requestFullscreen = request
+    renderWithProviders(<App />, { route: '/' })
+    fireEvent.click(await screen.findByRole('link', { name: 'Mở board game' }))
+    expect(request).toHaveBeenCalledTimes(1)
+    await screen.findByRole('dialog', { name: 'Board game' })
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng board game' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Board game' })).toBeNull())
+    expect(await screen.findByRole('link', { name: 'Mở board game' })).toBeInTheDocument()
   })
 })

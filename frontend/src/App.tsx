@@ -9,7 +9,6 @@ import { NotFoundPage } from './pages/NotFoundPage'
 // Markdown rendering and the signed-in area are loaded on demand so the home page stays light.
 const PostPage = lazy(() => import('./pages/PostPage').then((m) => ({ default: m.PostPage })))
 const ChatPage = lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })))
-const GamesPage = lazy(() => import('./pages/GamesPage').then((m) => ({ default: m.GamesPage })))
 const AuthCallbackPage = lazy(() =>
   import('./pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })),
 )
@@ -74,7 +73,8 @@ export const routes: RouteObject[] = [
       { path: 'u/:id', element: <HomePage mode="author" /> },
       { path: 'following', element: <HomePage mode="following" /> },
       { path: 'series/:slug', element: <HomePage mode="series" /> },
-      { path: 'games', element: page(<GamesPage />) },
+      // The Layout shows the board game over the whole window; the home page stays behind it.
+      { path: 'games', element: <HomePage /> },
       { path: 'posts/:slug', element: page(<PostPage />) },
       { path: 'chat', element: <RequireAuth>{page(<ChatPage />)}</RequireAuth> },
       { path: 'chat/:threadId', element: <RequireAuth>{page(<ChatPage />)}</RequireAuth> },

@@ -46,7 +46,7 @@ Reading preferences: `src/lib/readingPrefs.ts` stores `{ font, size }` in `local
 
 ## Board game page (`/games`)
 
-`/games` embeds the static export of the board game in a same-origin iframe, and the header has a 🎲 link to it. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
+`/games` shows the static export of the board game over the whole window in a same-origin iframe (`GamesOverlay` in the `Layout`; the click on 🎲 also asks the browser for full screen, and ✕ or Esc closes it). The floating 🎲 button (bottom-left) and the header icons open it. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
 
 ```sh
 node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the repository root
