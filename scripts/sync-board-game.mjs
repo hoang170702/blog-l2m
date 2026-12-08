@@ -2,10 +2,12 @@
 // Copies the board game's static export into frontend/public/board-game, so the blog serves it
 // at <base> (default /blog-l2m/board-game). The output is generated: do not edit it by hand.
 //
-//   node scripts/sync-board-game.mjs --source <board-game checkout> [--base /blog-l2m/board-game] [--skip-install]
+//   node scripts/sync-board-game.mjs --source <board-game checkout> [--base /blog-l2m/board-game] [--home <url>] [--skip-install]
 //
 // The source tree must be clean, so the copied files match a commit. The export uses absolute,
 // base-prefixed URLs, so it is built for the exact base it will be served under.
+// --home is the blog's home page, passed to the export as NEXT_PUBLIC_HOME_URL so the game can link
+// back. Default: the base minus its last path segment, with a trailing slash (/blog-l2m/board-game → /blog-l2m/).
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,13 +18,18 @@ const here = dirname(fileURLToPath(import.meta.url))
 const DEST = resolve(here, '..', 'frontend', 'public', 'board-game')
 const DEFAULT_BASE = '/blog-l2m/board-game'
 
+/** The blog home for a board game base: drop the last path segment, keep a trailing slash. */
+export function defaultHome(base) {
+  return base.slice(0, base.lastIndexOf('/') + 1)
+}
+
 function fail(message) {
   console.error(`sync-board-game: ${message}`)
   process.exit(1)
 }
 
 function parseArgs(argv) {
-  const options = { source: undefined, base: DEFAULT_BASE, skipInstall: false }
+  const options = { source: undefined, base: DEFAULT_BASE, home: undefined, skipInstall: false }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--source') {
@@ -31,6 +38,9 @@ function parseArgs(argv) {
     } else if (arg === '--base') {
       options.base = argv[++i]
       if (!options.base) fail('--base needs a path')
+    } else if (arg === '--home') {
+      options.home = argv[++i]
+      if (!options.home) fail('--home needs a URL or path')
     } else if (arg === '--skip-install') {
       options.skipInstall = true
     } else {
@@ -39,7 +49,14 @@ function parseArgs(argv) {
   }
   if (!options.source) fail('missing --source <board-game checkout>')
   if (!/^\/[^\s]*[^/\s]$/.test(options.base)) fail(`--base must start with "/" and must not end with "/": ${options.base}`)
+  options.home = options.home === undefined ? defaultHome(options.base) : normalizeHome(options.home)
   return options
+}
+
+/** Accepts an absolute http(s) URL or an absolute path; always ends with "/". */
+function normalizeHome(value) {
+  if (!/^(https?:\/\/\S+|\/\S*)$/.test(value)) fail(`--home must be an http(s) URL or an absolute path: ${value}`)
+  return value.endsWith('/') ? value : `${value}/`
 }
 
 function run(command, args, options) {
@@ -66,12 +83,18 @@ function main() {
   const commit = git(source, ['rev-parse', 'HEAD'])
   console.log(`source: ${source} at ${commit}`)
   console.log(`base:   ${options.base}`)
+  console.log(`home:   ${options.home}`)
 
   for (const name of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']) {
     console.log(`${name}: ${process.env[name] ? 'set' : 'not set'}`)
   }
 
-  const env = { ...process.env, BASE_PATH: options.base, NEXT_PUBLIC_BASE_PATH: options.base }
+  const env = {
+    ...process.env,
+    BASE_PATH: options.base,
+    NEXT_PUBLIC_BASE_PATH: options.base,
+    NEXT_PUBLIC_HOME_URL: options.home,
+  }
   // --ignore-scripts: the checkout's install lifecycle scripts do not run; only the locked packages are installed.
   if (!options.skipInstall) run('npm', ['ci', '--ignore-scripts'], { cwd: source, env })
   run('npm', ['run', 'export'], { cwd: source, env })
@@ -91,7 +114,7 @@ function main() {
 
   writeFileSync(
     join(DEST, 'VERSION.txt'),
-    `board-game source commit: ${commit}\nbase path: ${options.base}\nsynced: ${new Date().toISOString()}\n`,
+    `board-game source commit: ${commit}\nbase path: ${options.base}\nhome: ${options.home}\nsynced: ${new Date().toISOString()}\n`,
   )
   console.log(`synced to ${DEST}`)
 }

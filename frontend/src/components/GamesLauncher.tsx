@@ -1,10 +1,16 @@
+import { useLocation } from 'react-router'
 import { useLang } from '../lib/i18n'
 import { GamesIcon } from './GamesIcon'
 import { GAME_URL } from './games'
 
-/** Floating board game button, bottom-left so it never covers the chat dock on the right. */
+/**
+ * Floating board game button, bottom-left so it never covers the chat dock on the right.
+ * Shown only on the blog home page; the header icons stay on every page.
+ */
 export function GamesLauncher() {
   const { t } = useLang()
+  const { pathname } = useLocation()
+  if (pathname !== '/') return null
   return (
     <a
       href={GAME_URL}
