@@ -35,6 +35,21 @@ describe('Layout board game entry', () => {
     expect(document.querySelector('iframe')).toBeNull()
   })
 
+  it('shows the floating button only on the home page', async () => {
+    renderWithProviders(<App />, { route: '/' })
+    expect(await screen.findByRole('link', { name: 'Mở board game' })).toBeInTheDocument()
+  })
+
+  it.each(['/posts/some-slug', '/following', '/search'])(
+    'hides the floating button on %s but keeps the header icons',
+    async (route) => {
+      renderWithProviders(<App />, { route })
+      const header = await screen.findAllByRole('link', { name: 'Board game' })
+      expect(header).toHaveLength(2)
+      expect(screen.queryByRole('link', { name: 'Mở board game' })).toBeNull()
+    },
+  )
+
   it('sends old /games links to the game page', async () => {
     const replace = vi.fn()
     vi.stubGlobal('location', { ...window.location, replace })

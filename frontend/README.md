@@ -46,13 +46,13 @@ Reading preferences: `src/lib/readingPrefs.ts` stores `{ font, size }` in `local
 
 ## Board game page (`/games`)
 
-The board game is the static export served at `board-game/`. The floating button (bottom-left) and the header icons (`GamesIcon`: caro board, playing cards and a chess knight) open it in a new tab (`components/games.tsx`, `GamesLauncher.tsx`); the old `/games` route redirects there. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
+The board game is the static export served at `board-game/`. The floating button (bottom-left) shows only on the blog home page (`/`), and the header icons (`GamesIcon`: caro board, playing cards and a chess knight) appear on every page; both open the game in a new tab (`components/games.tsx`, `GamesLauncher.tsx`), and the old `/games` route redirects there. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
 
 ```sh
 node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the repository root
 ```
 
-The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. Options: `--base <path>` (default `/blog-l2m/board-game`), `--skip-install`.
+The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. The sync also passes `NEXT_PUBLIC_HOME_URL` to the export, so the game can link back to the blog: it defaults to the base minus its last segment (`/blog-l2m/`) and `--home <url>` overrides it; the value is printed and written to `VERSION.txt` as `home:`. Options: `--base <path>` (default `/blog-l2m/board-game`), `--home <url>`, `--skip-install`.
 
 To preview the blog with the game locally under the same base:
 
