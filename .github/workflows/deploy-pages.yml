@@ -1,4 +1,6 @@
-# Builds the SPA and publishes it to GitHub Pages on every push to main.
+# Builds the SPA and publishes it to Cloudflare Pages (project blog-l2m, https://blog-l2m.pages.dev)
+# on every push to main. The file keeps its old name so existing `gh workflow run deploy-pages.yml`
+# commands still work.
 # Repository variables (Settings → Secrets and variables → Actions → Variables):
 #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY — public by design; access is enforced by RLS.
 # Database migrations are applied separately (npx supabase db push) before pushing a
@@ -6,7 +8,8 @@
 # Repository secret (Settings → Secrets and variables → Actions → Secrets):
 #   SUPABASE_DB_URL — read-only connection to production for that check (README); without it the
 #   check is skipped with a warning.
-name: Deploy to GitHub Pages
+#   CLOUDFLARE_API_TOKEN (permission "Cloudflare Pages: Edit"), CLOUDFLARE_ACCOUNT_ID — for the deploy.
+name: Deploy to Cloudflare Pages
 
 on:
   push:
@@ -15,11 +18,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -44,11 +45,12 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
+          name: site
           path: frontend/dist
+          include-hidden-files: true
+          if-no-files-found: error
 
   db-tests:
     # Schema, RLS policies and RPCs: pgTAP suites on an in-process PostgreSQL (PGlite).
@@ -82,8 +84,24 @@ jobs:
     needs: [build, db-tests, function-tests, migrations-applied]
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: production
+      url: https://blog-l2m.pages.dev
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - name: Check the Cloudflare secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (README, Deployment)."
+            exit 1
+          fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=blog-l2m --branch=main

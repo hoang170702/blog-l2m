@@ -20,7 +20,7 @@ const queryClient = new QueryClient({
 })
 
 // A data router is required for the editor's unsaved-changes guard (useBlocker).
-// BASE_URL is Vite's `base` ("/" locally, "/<repository>/" on GitHub Pages).
+// BASE_URL is Vite's `base` ("/" locally and on Cloudflare Pages; VITE_BASE_PATH sets another prefix).
 const router = createBrowserRouter(routes, {
   basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
 })

@@ -185,9 +185,9 @@ reveal the rest of the hand.
 
 ## CORS
 
-Allowed origins: `https://hoang170702.github.io` (exact),
-`http://localhost:<any port>`, and `http://127.0.0.1:<any port>`. Allowed
-methods `POST, OPTIONS`. Allowed headers
+Allowed origins: `https://blog-l2m.pages.dev` and
+`https://hoang170702.github.io` (exact), `http://localhost:<any port>`, and
+`http://127.0.0.1:<any port>`. Allowed methods `POST, OPTIONS`. Allowed headers
 `authorization, apikey, content-type, x-client-info`. Other origins get no
 `Access-Control-Allow-Origin` header.
 

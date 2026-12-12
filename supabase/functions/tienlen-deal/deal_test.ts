@@ -589,8 +589,16 @@ Deno.test("handler: a valid request returns 200 with the hand envelope, manifest
   assert(typeof json.manifestSig === "string", "manifestSig present");
 });
 
-Deno.test("handler: the Pages origin and 127.0.0.1 are allowed, other origins get no CORS allow header", async () => {
+Deno.test("handler: the site origins and 127.0.0.1 are allowed, other origins get no CORS allow header", async () => {
   const handler = createHandler(await configuredEnv());
+  const cloudflare = await handler(
+    post(await validBody(2), "https://blog-l2m.pages.dev"),
+  );
+  assertEquals(
+    cloudflare.headers.get("access-control-allow-origin"),
+    "https://blog-l2m.pages.dev",
+    "Cloudflare Pages origin",
+  );
   const pages = await handler(
     post(await validBody(2), "https://hoang170702.github.io"),
   );
@@ -606,6 +614,14 @@ Deno.test("handler: the Pages origin and 127.0.0.1 are allowed, other origins ge
     loopback.headers.get("access-control-allow-origin"),
     "http://127.0.0.1:4399",
     "loopback origin",
+  );
+  const lookalike = await handler(
+    post(await validBody(2), "https://evil-blog-l2m.pages.dev"),
+  );
+  assertEquals(
+    lookalike.headers.get("access-control-allow-origin"),
+    null,
+    "another pages.dev site gets no allow header",
   );
   const other = await handler(post(await validBody(2), "https://evil.example"));
   assertEquals(

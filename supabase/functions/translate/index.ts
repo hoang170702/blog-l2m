@@ -7,7 +7,7 @@
 // Google Translate link. The JWT check stays on (default), so callers must send the anon key.
 
 const KEY = Deno.env.get("GOOGLE_TRANSLATE_KEY") ?? "";
-// SITE_URL may carry a path (GitHub Pages project site); CORS compares origins only.
+// SITE_URL may carry a path; CORS compares origins only.
 const SITE_ORIGIN = (() => {
   try {
     return new URL(Deno.env.get("SITE_URL") ?? "").origin;
