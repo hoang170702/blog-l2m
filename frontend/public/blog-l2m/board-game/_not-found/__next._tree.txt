@@ -1,4 +1,4 @@
-:HL["/blog-l2m/board-game/_next/static/chunks/0htcng5o3bk7f.css","style"]
+:HL["/blog-l2m/board-game/_next/static/chunks/0tvbbnbj9br9m.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"aVhHHCiusx6osppPqbESp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"FQqVYiFUyoF6OnHklifDF","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
