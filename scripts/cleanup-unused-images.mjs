@@ -11,6 +11,8 @@
 // drafts and every folder; keep it out of the repository and shell history. Files younger than
 // --min-age-hours are skipped so an upload whose post or profile is still being edited survives.
 
+import { supabasePaths } from './lib/image-refs.mjs'
+
 const BUCKET = 'post-images'
 const PAGE = 1000
 
@@ -92,7 +94,8 @@ const [covers, avatars, files] = await Promise.all([
   column('profiles', 'avatar_path'),
   allFiles(),
 ])
-const used = new Set([...covers, ...avatars])
+// r2: and gd: references point outside this bucket, so only plain Supabase paths count as used.
+const used = supabasePaths([...covers, ...avatars])
 const cutoff = Date.now() - minAgeHours * 3_600_000
 const unused = files.filter(
   (file) => !used.has(file.path) && new Date(file.createdAt).getTime() < cutoff,

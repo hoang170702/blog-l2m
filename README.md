@@ -57,6 +57,7 @@ flowchart LR
 - **Frontend** (`frontend/`): Vite + React + TypeScript, TanStack Query, Tailwind. `src/api/endpoints.ts` is the only data layer; it shapes queries and maps rows but never decides access. Production builds add a strict CSP (meta tag, plus a header with `frame-ancestors` through `dist/_headers`), the RSS `<link>` and `robots.txt`.
 - **Database** (`supabase/migrations/`): tables `posts`, `categories`, `tags`, `post_tags`, `comments`, `profiles`, `post_stats`, `post_likes`, `reports`, `bookmarks`, `follows`, `series`, `notifications`, `banned_words`. Row-level security decides who reads and writes what: visitors read published posts whose publish time has passed and that no admin hid (`private.is_live()`); members write only their own posts, tags and images; post authors moderate comments on their posts; admins (`private.site_admins`) manage everything. Guest-facing writes go through `security definer` RPCs with validation and rate limits (`submit_comment`, `report_content`, `record_post_view`); admin RPCs (`admin_list_users`, `admin_set_suspended`, `admin_set_hidden`, `admin_block_client`, ...) check the caller first. Notifications are written by triggers. The `private` schema (admin registry, suspensions, rate-limit counters, commenter addresses, blocked addresses) is not exposed through the API.
 - **Storage**: public `post-images` bucket; each member writes only inside a folder named after their user id. Replaced or orphaned covers are deleted by the client when a post is saved or deleted.
+- **Image storage (phase 1)**: new uploads go to the Supabase bucket or to Cloudflare R2, chosen by the `upload_target` setting (see Image storage). Stored references: a plain value is a Supabase path, `r2:<key>` is an R2 object served at `/img/<key>` by a Pages Function, and `gd:<id>` names the optional Google Drive copy (not served yet).
 - **Edge Function** `feed` (`supabase/functions/feed`): serves `rss.xml` and `sitemap.xml` from published posts, with no JWT required.
 
 ## Repository layout
@@ -214,6 +215,54 @@ The EN mode works without any setup (device translation in Chrome, a Google Tran
    ```
 
    (or `psql "$DIRECT_URL" -v "email=you@example.com" -f scripts/bootstrap-site-admin.sql`). Sign out and in again; the dashboard menu then shows **Quản trị**. Revoke with `scripts/revoke-site-admin.sql`.
+
+## Image storage
+
+Covers and avatars go to one of three tiers, in this order of use: **Supabase Storage** (default), **Cloudflare R2**, and **Google Drive** (the last resort: slower, and its links depend on Google). An admin picks the target for new uploads in **Cài đặt → Đích tải lên** (setting `upload_target` in `public.site_settings`: `supabase`, `r2` or `drive`). Nothing changes until the setting is flipped. Existing images keep their references; nothing is migrated.
+
+- **References**: a plain value is a Supabase path; `r2:<key>` is served from `/img/<key>`; `gd:<file id>` is served from `/img/gd/<file id>`. Every image URL is built by `postImageUrl` (`frontend/src/lib/supabase.ts`).
+- **Upload** (`POST /api/images/upload`, raw image body, `Authorization: Bearer <Supabase access token>`): the Pages Function verifies the token with Supabase Auth, reads the setting itself (it does not trust the browser), and refuses with 409 when the target is `supabase`. It then reserves the upload with the RPC `reserve_image_upload` as that user: not suspended, key in the caller's folder, and the hourly quota (30 for non-admins, shared by all three tiers). The key `<user id>/<uuid>.<ext>` is made on the server. Limits: 2 MiB, `image/webp|jpeg|png|gif` by declared type and magic bytes. R2 stores the object; Drive uploads it to the folder with the app's OAuth token and the owner as an app property, then records the file with `record_drive_file`. Errors are JSON: 401, 403 (suspended), 409, 413, 415, 429, 503 (target not configured), 500.
+- **Serving**: `/img/<key>` streams from R2; `/img/gd/<id>` checks the id format and looks it up in the app's own table (`drive_file_info`, anon RPC; only files the app uploaded), then streams the file from Drive. Both send `Cache-Control: public, max-age=31536000, immutable`, an ETag and `nosniff`.
+- **Database checks**: covers accept the three forms (pattern only, as before: an admin may replace another author's cover). An avatar in R2 or Supabase form must sit in the owner's folder; a Drive avatar must be a file the same user uploaded (trigger `profiles_drive_avatar`). Only the author edits a post (D38).
+- **Quota**: one count for all tiers: `private.r2_uploads` (reservations) plus Supabase Storage objects, 30 an hour, admins exempt.
+- **Delete**: replaced or removed R2 and Drive files are **not** deleted in phase 1 (a known leak). Supabase objects are still deleted as before. `scripts/cleanup-unused-images.mjs` ignores `r2:` and `gd:` values.
+
+Pages variables and secrets (names only; set them in Cloudflare Pages → Settings → Variables and Secrets, and bind R2 under Settings → Functions):
+
+| Name | Kind | Used for |
+| --- | --- | --- |
+| `IMAGES` | R2 binding (bucket `blog-l2m-images`), set in the Pages project | the R2 bucket. Not in the repo: `wrangler pages deploy` does not read bindings from a config file |
+| `SUPABASE_URL` | variable | Supabase project URL (same as `VITE_SUPABASE_URL`) |
+| `SUPABASE_ANON_KEY` | variable | anon key (same as `VITE_SUPABASE_ANON_KEY`; public by design) |
+| `GDRIVE_CLIENT_ID` | variable | OAuth client id (Desktop app), for the Drive tier |
+| `GDRIVE_CLIENT_SECRET` | secret | OAuth client secret |
+| `GDRIVE_REFRESH_TOKEN` | secret | refresh token of the owner's Google account (from the script below) |
+| `GDRIVE_FOLDER_ID` | variable | id of the Drive folder the uploads go to |
+
+### Google Drive: one-time setup (owner)
+
+Drive uses the owner's own Google account (a personal Gmail works), through OAuth with the scope `drive.file`: the app sees only the files it creates. Service accounts are not used because they have no Drive storage of their own.
+
+1. Create a project at console.cloud.google.com.
+2. **APIs & Services → Library**: enable **Google Drive API**.
+3. **Google Auth Platform → Branding / Audience**: user type **External**, fill the app name and your email. Under **Audience**, click **Publish app** and confirm ("In production"). Keep it in production: an app in "Testing" gives refresh tokens that expire after 7 days. `drive.file` needs no verification.
+4. **Clients → Create client**: application type **Desktop app**. Copy the client id and client secret.
+5. Put them in `.dev.vars` (gitignored, in the repo root): `GDRIVE_CLIENT_ID=…` and `GDRIVE_CLIENT_SECRET=…`. Never commit it.
+6. Run `node scripts/drive-oauth-token.mjs`. It prints a Google URL: open it in the browser where your Google account is signed in, approve the access, and the script writes `GDRIVE_REFRESH_TOKEN` into `.dev.vars`. The token is never printed. Google shows a warning for an unverified app: "Advanced" → "Go to … (unsafe)" is expected for your own app.
+7. In Google Drive, create a folder (for example `blog-l2m-images`) and copy its id from the URL (`drive.google.com/drive/folders/<id>`). Put it in `.dev.vars` as `GDRIVE_FOLDER_ID=<id>`.
+8. For production, set the same four `GDRIVE_*` names in Cloudflare Pages (secrets for the client secret and the refresh token) and redeploy.
+
+### Run it locally (no Cloudflare or Google resource is created)
+
+1. `npm ci` in the repo root and in `frontend/`.
+2. Build the SPA with the Supabase values: `cd frontend && VITE_BASE_PATH= VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=… npm run build`.
+3. Copy `.dev.vars.example` to `.dev.vars` and fill `SUPABASE_URL` and `SUPABASE_ANON_KEY`. For Drive, add the four `GDRIVE_*` lines (the helper script above fills the refresh token).
+4. From the repo root: `npx wrangler@3 pages dev frontend/dist --r2=IMAGES --port 8790`. Wrangler emulates the R2 bucket in `.wrangler/state`. Open `http://127.0.0.1:8790/`.
+5. Log in as an admin, open **Cài đặt**, and choose the target (R2 or Google Drive). Upload a cover: the cover loads from `/img/…` (R2) or `/img/gd/…` (Drive).
+
+Tests: `npm run test:functions` (Node's built-in runner, `tests/functions/`), `npm run test:scripts`, `npm run db:test:embedded` (includes `image_storage_test.sql`). CI runs the first two in the `function-tests` job. The Google endpoints are fixed in code (`functions/_shared/drive.ts`); tests inject their own. There is no override variable.
+
+**Edge cache and rate limits (before going live).** `/img/<key>` and `/img/gd/<id>` are cached with the Workers Cache API (`caches.default`), keyed by the path only (query strings and headers do not change it). Only 200 responses are stored, and HEAD requests and errors always go to the origin. The Cache API only works on a **custom domain** of the Pages project (Cloudflare → Pages → blog-l2m → Custom domains); on the `*.pages.dev` address it is not used, and every view still runs the Function and reads R2 or Drive. Once a custom domain is set, add rate-limiting rules (Security → WAF → Rate limiting rules) for the paths `/img/*` and `/api/images/*` so repeated unauthenticated requests cannot exhaust the free quota or Drive's limits. Upload quota is enforced per user in the database (an advisory lock per user, so parallel uploads cannot exceed 30 an hour).
 
 ## Board game
 

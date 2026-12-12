@@ -55,3 +55,7 @@ node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the
 The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/<base>/`, that is `public/blog-l2m/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. The sync also passes `NEXT_PUBLIC_HOME_URL` to the export, so the game can link back to the blog: it defaults to the base minus its last segment (`/blog-l2m/`) and `--home <url>` overrides it; the value is printed and written to `VERSION.txt` as `home:`. Options: `--base <path>` (default `/blog-l2m/board-game`), `--home <url>`, `--skip-install`.
 
 The blog is served from `/`, and the game files sit at the path the export was built for, so `npm run dev` and `npm run build && npx vite preview` both serve the game at `/blog-l2m/board-game/`.
+
+## Image references
+
+Stored images are references, not URLs: a plain value is a legacy Supabase Storage path, `r2:<key>` is an R2 object, and `gd:<id>` is a Drive file. `lib/imageRef.ts` parses them (pure, unit-tested); `postImageUrl` in `lib/supabase.ts` is the only place that builds a URL. `adminApi.upload` reads the `upload_target` setting (`currentUploadTarget`, Supabase when unreadable); for `r2` and `drive` it posts the image to `/api/images/upload` with the session token, and the server decides the tier again. See README, Image storage.

@@ -19,6 +19,7 @@ A Vietnamese blog: Vite + React SPA on Cloudflare Pages (https://blog-l2m.pages.
 | `frontend/vite.config.ts` | CSP meta tag, `dist/_headers` (CSP + `frame-ancestors`), robots/RSS links | when touching hosting or external resources |
 | `supabase/migrations/` | Schema, RLS, RPCs, triggers, in timestamp order; each file states its purpose at the top | the latest few before adding one |
 | `supabase/tests/database/` | pgTAP suites, one per area; `functions_test.sql` holds the RPC allowlist | the suite of the area you change |
+| `functions/` | Cloudflare Pages Functions (repo root, picked up by `wrangler pages deploy dist`): `api/images/upload.ts` (upload to R2 or Drive, by the setting), `img/[[path]].ts` (serves `/img/<key>` and `/img/gd/<id>`), `_shared/` (rules, Supabase calls, Drive client); tests in `tests/functions/` (`npm run test:functions`) | `README.md`, Image storage |
 | `supabase/functions/feed/`, `supabase/functions/translate/` | RSS + sitemap; on-demand translation (Google Cloud Translation, key in a secret) | — |
 | `supabase/functions/tienlen-deal/` | Stateless Edge Function that deals Tiến lên hands (commit-reveal seed, encrypted hands, signed cards); no tables | its `README.md` |
 | `scripts/sync-board-game.mjs` | Builds the board game's static export for `/blog-l2m/board-game` from a clean checkout and copies it into `frontend/public/blog-l2m/board-game/` | README, Board game |
@@ -49,6 +50,7 @@ A Vietnamese blog: Vite + React SPA on Cloudflare Pages (https://blog-l2m.pages.
 ## Conventions and guardrails
 
 - UI copy is Vietnamese; code, comments and docs are English. Public-surface strings go through `t('…')` with the Vietnamese text as the key and an `en` entry in `lib/i18n.ts`; translations of post content are never stored (plan `2026-11-26-no1-translate`, D1).
+- Image references: a plain value is a Supabase path, `r2:<key>` is R2 (`/img/<key>`), `gd:<id>` is a Drive file (`/img/gd/<id>`). Build image URLs only through `postImageUrl` (`lib/supabase.ts`), never `getPublicUrl` or `/img/` by hand.
 - Public writes go through RPCs with rate limits (`submit_comment`, `report_content`, `record_post_view`); never grant table inserts to `anon`.
 - Chat: private threads are readable only by their two participants; do not add an admin clause to the `messages`/`dm_threads` select policies (decision D2 of the chat plan). Any test that renders `Layout` with a signed-in user must mock `chatApi` and `supabase.channel` (`src/test/chat.ts`).
 - CSP (`frontend/vite.config.ts`): any new host must be added explicitly; Safari does not let an `https://` source cover `wss://`, so Realtime needs its `wss://` origin in `connect-src` (missing it crashed every page for signed-in Safari users).
