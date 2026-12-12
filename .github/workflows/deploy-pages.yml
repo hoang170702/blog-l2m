@@ -2,7 +2,10 @@
 # Repository variables (Settings → Secrets and variables → Actions → Variables):
 #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY — public by design; access is enforced by RLS.
 # Database migrations are applied separately (npx supabase db push) before pushing a
-# frontend that needs them.
+# frontend that needs them; the migrations-applied job blocks the deploy when one is missing.
+# Repository secret (Settings → Secrets and variables → Actions → Secrets):
+#   SUPABASE_DB_URL — read-only connection to production for that check (README); without it the
+#   check is skipped with a warning.
 name: Deploy to GitHub Pages
 
 on:
@@ -47,8 +50,36 @@ jobs:
         with:
           path: frontend/dist
 
+  db-tests:
+    # Schema, RLS policies and RPCs: pgTAP suites on an in-process PostgreSQL (PGlite).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run db:test:embedded
+
+  function-tests:
+    # Edge Function unit tests (supabase/functions/**/*_test.ts).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: npx --yes deno@2 test --allow-env supabase/functions/
+
+  migrations-applied:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/check-migrations-applied.sh
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
   deploy:
-    needs: build
+    needs: [build, db-tests, function-tests, migrations-applied]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

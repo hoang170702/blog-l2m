@@ -172,11 +172,20 @@ Open `https://supabase.com/dashboard/project/<ref>/auth/url-configuration`:
 
 ### 5. GitHub Pages
 
-`.github/workflows/deploy-pages.yml` runs lint, typecheck, tests and the build on every push to `main`, then publishes `frontend/dist` under `/<repository>/` (`VITE_BASE_PATH`).
+`.github/workflows/deploy-pages.yml` runs, on every push to `main`: frontend lint, typecheck, tests and build; the database suites (`npm run db:test:embedded`); the Edge Function tests (`deno test`); and a check that production has every migration in `supabase/migrations` (`scripts/check-migrations-applied.sh`). The deploy runs only when all of them pass, then publishes `frontend/dist` under `/<repository>/` (`VITE_BASE_PATH`).
 
 1. Repository **Settings → Pages → Source**: **GitHub Actions**.
 2. **Settings → Secrets and variables → Actions → Variables**: `VITE_SUPABASE_URL` (`https://<ref>.supabase.co`) and `VITE_SUPABASE_ANON_KEY` (the project's public anon key: `npx supabase projects api-keys --project-ref <ref>`, row `anon`). Never use the `service_role` or secret key here.
-3. Push to `main` (or run the workflow by hand from the Actions tab).
+3. **Settings → Secrets and variables → Actions → Secrets**: `SUPABASE_DB_URL`, a connection string to production that can read the migration list. Without it the migration check is skipped with a warning. Use a read-only role rather than the `postgres` password; in the SQL editor:
+
+   ```sql
+   create role ci_migrations_reader with login password '<long random password>';
+   grant usage on schema supabase_migrations to ci_migrations_reader;
+   grant select on supabase_migrations.schema_migrations to ci_migrations_reader;
+   ```
+
+   Then take the **session pooler** string from **Connect** in the dashboard (port 5432) and replace the user with `ci_migrations_reader.<ref>` and the password with the one above.
+4. Push to `main` (or run the workflow by hand from the Actions tab).
 
 Deep links are served through `404.html`: they work in browsers but answer HTTP 404, which search engines index poorly, and `robots.txt` under a project path is not read by crawlers. Submit the sitemap URL in Google Search Console instead. Any other static host works too: build with the two `VITE_SUPABASE_*` variables (and `VITE_BASE_PATH` when served under a path) and publish `frontend/dist`; `404.html` and `public/_redirects` cover SPA routing.
 
