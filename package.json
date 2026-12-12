@@ -8,7 +8,9 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:test:embedded": "node scripts/test-db-embedded.mjs",
-    "images:cleanup": "node scripts/cleanup-unused-images.mjs"
+    "images:cleanup": "node scripts/cleanup-unused-images.mjs",
+    "test:functions": "node --experimental-strip-types --test tests/functions/*.test.ts",
+    "test:scripts": "node --test scripts/lib/image-refs.test.mjs scripts/drive-oauth-token.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",

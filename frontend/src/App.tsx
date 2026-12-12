@@ -31,6 +31,9 @@ const PostEditorPage = lazy(() =>
 const PostsPage = lazy(() =>
   import('./pages/admin/PostsPage').then((m) => ({ default: m.PostsPage })),
 )
+const SiteSettingsPage = lazy(() =>
+  import('./pages/admin/SiteSettingsPage').then((m) => ({ default: m.SiteSettingsPage })),
+)
 const ModerationPage = lazy(() =>
   import('./pages/admin/ModerationPage').then((m) => ({ default: m.ModerationPage })),
 )
@@ -114,6 +117,7 @@ export const routes: RouteObject[] = [
               { path: 'reports', element: page(<ReportsPage />) },
               { path: 'members', element: page(<MembersPage />) },
               { path: 'moderation', element: page(<ModerationPage />) },
+              { path: 'settings', element: page(<SiteSettingsPage />) },
             ],
           },
         ],

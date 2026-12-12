@@ -9,6 +9,9 @@
 #   SUPABASE_DB_URL — read-only connection to production for that check (README); without it the
 #   check is skipped with a warning.
 #   CLOUDFLARE_API_TOKEN (permission "Cloudflare Pages: Edit"), CLOUDFLARE_ACCOUNT_ID — for the deploy.
+# The deploy job runs from the repository root: it checks out functions/ and downloads dist/ next to it.
+# The R2 binding IMAGES (bucket blog-l2m-images) is NOT in the repo: add it once in the Pages project
+# (Cloudflare dashboard → Workers & Pages → blog-l2m → Settings → Functions → R2 bucket bindings).
 name: Deploy to Cloudflare Pages
 
 on:
@@ -71,6 +74,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: npx --yes deno@2 test --allow-env supabase/functions/
+      # Pages Functions (functions/) and the cleanup script's reference rules: Node's built-in test runner.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm run test:functions
+      - run: npm run test:scripts
 
   migrations-applied:
     runs-on: ubuntu-latest
@@ -87,6 +96,8 @@ jobs:
       name: production
       url: https://blog-l2m.pages.dev
     steps:
+      # Pages Functions live in functions/ at the repository root; wrangler must see them next to dist/.
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: site

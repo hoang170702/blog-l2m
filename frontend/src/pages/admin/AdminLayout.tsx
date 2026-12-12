@@ -18,6 +18,7 @@ const adminLinks = [
   ['/dashboard/reports', 'Báo cáo'],
   ['/dashboard/members', 'Thành viên'],
   ['/dashboard/moderation', 'Kiểm duyệt'],
+  ['/dashboard/settings', 'Cài đặt'],
 ] as const
 
 function navClass({ isActive }: { isActive: boolean }) {

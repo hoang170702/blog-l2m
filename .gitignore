@@ -22,3 +22,7 @@ coverage/
 .vscode/
 .DS_Store
 
+
+# Local Pages Functions secrets (copy of .dev.vars.example)
+.dev.vars
+.wrangler/

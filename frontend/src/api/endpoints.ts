@@ -5,7 +5,8 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { CHAT_PAGE } from '../lib/chat'
 import { foldVi } from '../lib/fold'
-import { prepareImage, type CropRect, type ImageShape } from '../lib/image'
+import { prepareImage, type CropRect, type ImageShape, type PreparedImage } from '../lib/image'
+import { normalizeUploadTarget, parseImageRef, type UploadTarget } from '../lib/imageRef'
 import { POST_IMAGES_BUCKET, postImageUrl, supabase } from '../lib/supabase'
 import { ApiError, toApiError, unwrap } from './client'
 import type {
@@ -254,12 +255,52 @@ async function count(result: PromiseLike<{ count: number | null; error: Postgres
  * Removes a cover that no post uses any more (D39). Best effort: Storage RLS only lets the
  * owner or an admin delete, and a failed clean-up must never fail the save or delete.
  */
-async function removeImage(path: string | null | undefined) {
-  if (!path) return
+async function removeImage(ref: string | null | undefined) {
+  // Only Supabase objects are deleted here. R2 and Drive copies are kept in phase 1 (a known leak).
+  const parsed = parseImageRef(ref)
+  if (parsed?.kind !== 'supabase') return
   await supabase.storage
     .from(POST_IMAGES_BUCKET)
-    .remove([path])
+    .remove([parsed.path])
     .catch(() => undefined)
+}
+
+/** The upload target from the site setting. A missing or unreadable setting means Supabase. */
+export async function currentUploadTarget(): Promise<UploadTarget> {
+  try {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'upload_target')
+      .maybeSingle()
+    if (error) return 'supabase'
+    return normalizeUploadTarget((data as { value?: unknown } | null)?.value)
+  } catch {
+    return 'supabase'
+  }
+}
+
+/**
+ * Uploads a prepared image to the server-side upload endpoint (R2 or Drive, decided by the server from the
+ * same setting). Returns the reference it stores: `r2:<key>` or `gd:<file id>`.
+ */
+async function uploadThroughFunctions(image: PreparedImage): Promise<string> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new ApiError(401, 'Bạn cần đăng nhập.')
+  const response = await fetch('/api/images/upload', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': image.contentType },
+    body: image.blob,
+  })
+  const body = (await response.json().catch(() => ({}))) as { ref?: unknown; error?: unknown }
+  if (!response.ok || typeof body.ref !== 'string') {
+    throw new ApiError(
+      response.status || 500,
+      `Tải ảnh thất bại: ${typeof body.error === 'string' ? body.error : response.statusText}`,
+    )
+  }
+  return body.ref
 }
 
 interface ReportRow {
@@ -1021,8 +1062,13 @@ export const adminApi = {
     file: File,
     shape: ImageShape = 'cover',
     crop?: CropRect,
-  ): Promise<{ path: string; url: string }> {
+  ): Promise<{ path: string; url: string | null }> {
+    const target = await currentUploadTarget()
     const [image, userId] = await Promise.all([prepareImage(file, shape, crop), currentUserId()])
+    if (target === 'r2' || target === 'drive') {
+      const ref = await uploadThroughFunctions(image)
+      return { path: ref, url: postImageUrl(ref) }
+    }
     const path = `${userId}/${crypto.randomUUID()}.${image.extension}`
     const { error } = await supabase.storage.from(POST_IMAGES_BUCKET).upload(path, image.blob, {
       contentType: image.contentType,
@@ -1031,6 +1077,21 @@ export const adminApi = {
     })
     if (error) throw new ApiError(400, `Tải ảnh thất bại: ${error.message}`)
     return { path, url: postImageUrl(path) }
+  },
+
+  /** Where new uploads go (admin setting `upload_target`). */
+  uploadTarget: currentUploadTarget,
+
+  /** Admins only (RLS): changes where new uploads go. Existing images keep their references. */
+  async setUploadTarget(target: UploadTarget): Promise<void> {
+    const rows = unwrap(
+      await supabase
+        .from('site_settings')
+        .update({ value: target, updated_at: new Date().toISOString() })
+        .eq('key', 'upload_target')
+        .select('key'),
+    ) as unknown[]
+    if (rows.length === 0) throw new ApiError(403, 'Chỉ quản trị viên mới đổi được nơi lưu ảnh.')
   },
 }
 
