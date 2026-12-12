@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /**
- * Production-only hardening for static hosting (GitLab Pages has no custom headers):
+ * Production-only hardening for static hosting (GitHub Pages has no custom headers):
  * a CSP meta tag limited to this site and the Supabase project, and a 404.html copy of
  * index.html so deep links still load the SPA. Dev mode is left alone because the React
  * refresh runtime injects an inline script. It also links the RSS feed and writes robots.txt

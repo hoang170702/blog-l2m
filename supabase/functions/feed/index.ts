@@ -1,4 +1,4 @@
-// RSS feed and sitemap for the static site (GitLab Pages cannot run code).
+// RSS feed and sitemap for the static site (GitHub Pages cannot run code).
 //   GET /functions/v1/feed/rss.xml      newest 20 published posts
 //   GET /functions/v1/feed/sitemap.xml  home page and every published post
 // Reads through the Data API with the anon key, so RLS decides what is public (drafts and

@@ -13,7 +13,6 @@ coverage/
 .env.*
 !.env.example
 !**/.env.example
-!deploy/.env.prod.example
 
 # Runtime data
 *.log
@@ -23,5 +22,3 @@ coverage/
 .vscode/
 .DS_Store
 
-# Local inputs for set-gitlab-vars.sh (real secrets)
-/deploy/vars/

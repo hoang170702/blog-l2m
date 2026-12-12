@@ -70,8 +70,7 @@ flowchart LR
 | `frontend/src/components/chat/` | Chat dock, panel, room, inbox (Supabase Realtime) |
 | `supabase/config.toml`, `supabase/seed.sql` | Local Supabase stack and local-only seed data |
 | `scripts/` | Operator SQL (grant or revoke admin), embedded database test runner |
-| `docs/` | Product ideas backlog, security notes, git flow |
-| `deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/` | Earlier VPS/Docker setup from the NestJS version, not used by the Supabase app (see Status) |
+| `docs/` | Product ideas backlog |
 
 ## Local development
 
@@ -247,6 +246,6 @@ Files that no post cover (drafts included) or profile avatar uses are deleted, b
 
 ## Status
 
-- The app runs fully on Supabase; the NestJS backend was removed. The VPS/Docker files (`deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/`) and `docs/api.md`, `docs/deploy.md`, `docs/security.md` still describe that earlier stack and are due for removal or rewrite (`AGENTS.md` is current).
-- GitHub Pages deploys the frontend only; database migrations and the feed function are applied by hand (Deployment, step 1). `.gitlab-ci.yml` still includes the earlier GitLab fullstack pipeline template.
+- The app runs fully on Supabase; the NestJS backend and its VPS/Docker/GitLab files were removed (git history keeps them).
+- GitHub Pages deploys the frontend only; database migrations and the feed function are applied by hand (Deployment, step 1).
 - Unused images are cleaned up by hand (Maintenance); a scheduled job is not set up. More ideas are in `docs/ideas.md`.

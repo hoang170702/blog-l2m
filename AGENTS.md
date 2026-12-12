@@ -4,7 +4,7 @@
 
 ## What this is
 
-A Vietnamese blog: Vite + React SPA on GitHub Pages, data in Supabase (Postgres with row-level security, Auth with Google/GitHub, Storage for covers and avatars, one Edge Function for RSS/sitemap). There is no application server: the browser talks to PostgREST directly, and every rule lives in SQL (RLS policies, `security definer` RPCs, triggers). The earlier NestJS/VPS stack is gone; `deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/`, `.gitlab-ci.yml`, `docs/api.md`, `docs/deploy.md`, `docs/security.md` are leftovers from it and are not used.
+A Vietnamese blog: Vite + React SPA on GitHub Pages, data in Supabase (Postgres with row-level security, Auth with Google/GitHub, Storage for covers and avatars, one Edge Function for RSS/sitemap). There is no application server: the browser talks to PostgREST directly, and every rule lives in SQL (RLS policies, `security definer` RPCs, triggers). The earlier NestJS/VPS/GitLab stack is gone; git history keeps its files.
 
 ## Project map
 

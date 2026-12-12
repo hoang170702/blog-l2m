@@ -11,11 +11,11 @@ npm ci
 npm run dev                     # http://localhost:5173 (local admin: see supabase/seed.sql)
 ```
 
-A post's only image is its cover: the browser center-crops it to 16:9 (at most 1600x900, WebP or JPEG; GIF kept as-is) before upload to the `post-images` bucket, and the old file is deleted when a cover is replaced, removed or its post is deleted. Search folds the query with `src/lib/fold.ts`, which must stay identical to `private.fold_vi()` in the database. Production builds add a CSP meta tag (Supabase URL from `VITE_SUPABASE_URL`) and write `dist/404.html` plus `public/_redirects` for SPA fallback on GitLab Pages.
+A post's only image is its cover: the browser center-crops it to 16:9 (at most 1600x900, WebP or JPEG; GIF kept as-is) before upload to the `post-images` bucket, and the old file is deleted when a cover is replaced, removed or its post is deleted. Search folds the query with `src/lib/fold.ts`, which must stay identical to `private.fold_vi()` in the database. Production builds add a CSP meta tag (Supabase URL from `VITE_SUPABASE_URL`) and write `dist/404.html` for SPA fallback on GitHub Pages.
 
 ## RSS and sitemap
 
-GitLab Pages serves only static files, so the feed and sitemap come from the `feed` Edge Function (`supabase/functions/feed`): `<VITE_SUPABASE_URL>/functions/v1/feed/rss.xml` and `…/sitemap.xml`. The production build links the feed in `index.html` and writes `dist/robots.txt` with the sitemap URL. Per environment:
+GitHub Pages serves only static files, so the feed and sitemap come from the `feed` Edge Function (`supabase/functions/feed`): `<VITE_SUPABASE_URL>/functions/v1/feed/rss.xml` and `…/sitemap.xml`. The production build links the feed in `index.html` and writes `dist/robots.txt` with the sitemap URL. Per environment:
 
 ```bash
 npx supabase secrets set SITE_URL=https://<domain> --project-ref <ref>
