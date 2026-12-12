@@ -1,4 +1,4 @@
-board-game source commit: 453ab4320150274e89fa195f85df8685538a0107
+board-game source commit: e799d97d503f48211cf68fea557c98d6875dbe22
 base path: /blog-l2m/board-game
 home: /blog-l2m/
-synced: 2026-12-12T07:42:43.162Z
+synced: 2026-12-12T08:09:51.771Z
