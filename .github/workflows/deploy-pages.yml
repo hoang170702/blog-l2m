@@ -100,6 +100,21 @@ jobs:
             echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (README, Deployment)."
             exit 1
           fi
+      # Create the Pages project on the first deploy. Cloudflare answers
+      # "already exists" on later runs, which counts as success here.
+      - name: Create the Pages project if it is missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if out=$(npx --yes wrangler@3 pages project create blog-l2m --production-branch=main 2>&1); then
+            echo "$out"
+          elif echo "$out" | grep -qi 'already exists'; then
+            echo "The Pages project blog-l2m already exists."
+          else
+            echo "$out"
+            exit 1
+          fi
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
