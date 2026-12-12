@@ -11,11 +11,11 @@ npm ci
 npm run dev                     # http://localhost:5173 (local admin: see supabase/seed.sql)
 ```
 
-A post's only image is its cover: the browser center-crops it to 16:9 (at most 1600x900, WebP or JPEG; GIF kept as-is) before upload to the `post-images` bucket, and the old file is deleted when a cover is replaced, removed or its post is deleted. Search folds the query with `src/lib/fold.ts`, which must stay identical to `private.fold_vi()` in the database. Production builds add a CSP meta tag (Supabase URL from `VITE_SUPABASE_URL`) and write `dist/404.html` plus `public/_redirects` for SPA fallback on GitLab Pages.
+A post's only image is its cover: the browser center-crops it to 16:9 (at most 1600x900, WebP or JPEG; GIF kept as-is) before upload to the `post-images` bucket, and the old file is deleted when a cover is replaced, removed or its post is deleted. Search folds the query with `src/lib/fold.ts`, which must stay identical to `private.fold_vi()` in the database. Production builds add a CSP meta tag (Supabase URL from `VITE_SUPABASE_URL`) and write `dist/_headers` with the same CSP plus `frame-ancestors` for Cloudflare Pages, which serves `index.html` for deep links because there is no top-level `404.html`.
 
 ## RSS and sitemap
 
-GitLab Pages serves only static files, so the feed and sitemap come from the `feed` Edge Function (`supabase/functions/feed`): `<VITE_SUPABASE_URL>/functions/v1/feed/rss.xml` and `…/sitemap.xml`. The production build links the feed in `index.html` and writes `dist/robots.txt` with the sitemap URL. Per environment:
+Cloudflare Pages serves only static files here, so the feed and sitemap come from the `feed` Edge Function (`supabase/functions/feed`): `<VITE_SUPABASE_URL>/functions/v1/feed/rss.xml` and `…/sitemap.xml`. The production build links the feed in `index.html` and writes `dist/robots.txt` with the sitemap URL. Per environment:
 
 ```bash
 npx supabase secrets set SITE_URL=https://<domain> --project-ref <ref>
@@ -46,16 +46,12 @@ Reading preferences: `src/lib/readingPrefs.ts` stores `{ font, size }` in `local
 
 ## Board game page (`/games`)
 
-The board game is the static export served at `board-game/`. The floating button (bottom-left) shows only on the blog home page (`/`), and the header icons (`GamesIcon`: caro board, playing cards and a chess knight) appear on every page; both open the game in a new tab (`components/games.tsx`, `GamesLauncher.tsx`), and the old `/games` route redirects there. The game files live in `public/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
+The board game is the static export served at `/blog-l2m/board-game/`. The floating button (bottom-left) shows only on the blog home page (`/`), and the header icons (`GamesIcon`: caro board, playing cards and a chess knight) appear on every page; both open the game in a new tab (`components/games.tsx`, `GamesLauncher.tsx`), and the old `/games` route redirects there. The game files live in `public/blog-l2m/board-game/`, which is generated: do not edit them by hand. Refresh them from a clean checkout of the board game:
 
 ```sh
 node scripts/sync-board-game.mjs --source <board-game checkout>   # run from the repository root
 ```
 
-The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. The sync also passes `NEXT_PUBLIC_HOME_URL` to the export, so the game can link back to the blog: it defaults to the base minus its last segment (`/blog-l2m/`) and `--home <url>` overrides it; the value is printed and written to `VERSION.txt` as `home:`. Options: `--base <path>` (default `/blog-l2m/board-game`), `--home <url>`, `--skip-install`.
+The script refuses a dirty checkout, runs `npm run export` there with `BASE_PATH` and `NEXT_PUBLIC_BASE_PATH` set to `/blog-l2m/board-game`, and copies `out/` (without `sw.js`) to `public/<base>/`, that is `public/blog-l2m/board-game/`. It also writes `VERSION.txt` with the source commit. The export uses absolute, base-prefixed URLs, so it is only correct for the base it was built for. The sync also passes `NEXT_PUBLIC_HOME_URL` to the export, so the game can link back to the blog: it defaults to the base minus its last segment (`/blog-l2m/`) and `--home <url>` overrides it; the value is printed and written to `VERSION.txt` as `home:`. Options: `--base <path>` (default `/blog-l2m/board-game`), `--home <url>`, `--skip-install`.
 
-To preview the blog with the game locally under the same base:
-
-```sh
-VITE_BASE_PATH=/blog-l2m/ npm run build && npx vite preview --base /blog-l2m/
-```
+The blog is served from `/`, and the game files sit at the path the export was built for, so `npm run dev` and `npm run build && npx vite preview` both serve the game at `/blog-l2m/board-game/`.

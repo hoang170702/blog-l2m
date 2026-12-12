@@ -1,15 +1,18 @@
-import { copyFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 /**
- * Production-only hardening for static hosting (GitLab Pages has no custom headers):
- * a CSP meta tag limited to this site and the Supabase project, and a 404.html copy of
- * index.html so deep links still load the SPA. Dev mode is left alone because the React
- * refresh runtime injects an inline script. It also links the RSS feed and writes robots.txt
- * pointing at the sitemap, both served by the `feed` Edge Function (supabase/functions/feed).
+ * Production-only hardening for Cloudflare Pages: a CSP limited to this site and the Supabase
+ * project, sent both as a meta tag and, with `frame-ancestors` (which a meta tag cannot carry),
+ * as a header through `dist/_headers`. The board game export under /blog-l2m/board-game/ keeps
+ * no CSP (its Next.js pages use inline scripts) but gets the same anti-framing header. Deep links
+ * need no 404.html: without a top-level 404.html, Cloudflare Pages serves index.html for unknown
+ * paths. Dev mode is left alone because the React refresh runtime injects an inline script. It
+ * also links the RSS feed and writes robots.txt pointing at the sitemap, both served by the
+ * `feed` Edge Function (supabase/functions/feed).
  */
 function staticHosting(supabaseUrl: string): Plugin {
   let outDir = 'dist'
@@ -51,7 +54,17 @@ function staticHosting(supabaseUrl: string): Plugin {
       },
     ],
     closeBundle() {
-      copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'))
+      writeFileSync(
+        resolve(outDir, '_headers'),
+        [
+          '/*',
+          `  Content-Security-Policy: ${csp}; frame-ancestors 'self'`,
+          '  X-Frame-Options: SAMEORIGIN',
+          '/blog-l2m/board-game/*',
+          '  ! Content-Security-Policy',
+          '',
+        ].join('\n'),
+      )
       writeFileSync(
         resolve(outDir, 'robots.txt'),
         `User-agent: *\nDisallow: /dashboard\nDisallow: /write\n\nSitemap: ${feedUrl}/sitemap.xml\n`,
@@ -63,7 +76,7 @@ function staticHosting(supabaseUrl: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   return {
-    // GitHub Pages serves a project site under /<repository>/; VITE_BASE_PATH sets that prefix.
+    // Served from the site root on Cloudflare Pages; VITE_BASE_PATH sets a prefix for other hosts.
     base: env.VITE_BASE_PATH || '/',
     plugins: [react(), tailwindcss(), staticHosting(env.VITE_SUPABASE_URL ?? '')],
   }

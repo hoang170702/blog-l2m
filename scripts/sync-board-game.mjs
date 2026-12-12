@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Copies the board game's static export into frontend/public/board-game, so the blog serves it
-// at <base> (default /blog-l2m/board-game). The output is generated: do not edit it by hand.
+// Copies the board game's static export into frontend/public/<base> (default
+// frontend/public/blog-l2m/board-game), so the blog serves it at <base>. The output is generated: do not edit it by hand.
 //
 //   node scripts/sync-board-game.mjs --source <board-game checkout> [--base /blog-l2m/board-game] [--home <url>] [--skip-install]
 //
@@ -11,11 +11,11 @@
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const DEST = resolve(here, '..', 'frontend', 'public', 'board-game')
+const PUBLIC_DIR = resolve(here, '..', 'frontend', 'public')
 const DEFAULT_BASE = '/blog-l2m/board-game'
 
 /** The blog home for a board game base: drop the last path segment, keep a trailing slash. */
@@ -74,6 +74,10 @@ function git(source, args) {
 
 function main() {
   const options = parseArgs(process.argv.slice(2))
+  // The export's URLs carry the base, so the files must be served from that same path.
+  const DEST = join(PUBLIC_DIR, options.base)
+  // The folder is deleted and replaced below, so it must be a subfolder of public/ and nothing else.
+  if (relative(PUBLIC_DIR, DEST).split(sep).includes('..') || DEST === PUBLIC_DIR) fail(`--base must stay inside frontend/public: ${options.base}`)
   const source = resolve(options.source)
   if (!existsSync(join(source, 'package.json')) || !existsSync(join(source, 'next.config.ts'))) {
     fail(`not a board game checkout (no package.json / next.config.ts): ${source}`)

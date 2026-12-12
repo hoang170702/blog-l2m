@@ -12,7 +12,11 @@ import {
 } from "./deal.ts";
 
 export const MAX_BODY_BYTES = 8192;
-const PAGES_ORIGIN = "https://hoang170702.github.io";
+// The blog on Cloudflare Pages, plus the old GitHub Pages site until it is switched off.
+const SITE_ORIGINS = new Set([
+  "https://blog-l2m.pages.dev",
+  "https://hoang170702.github.io",
+]);
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const NONCE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const REQUEST_KEYS = ["gameId", "roster", "nonces", "seat"];
@@ -172,7 +176,7 @@ async function readBounded(request: Request): Promise<string | null> {
 
 function allowedOrigin(origin: string | null): string | null {
   if (!origin) return null;
-  if (origin === PAGES_ORIGIN) return origin;
+  if (SITE_ORIGINS.has(origin)) return origin;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(origin)) {
     return origin;
   }

@@ -54,7 +54,7 @@ flowchart LR
   reader --> storage
 ```
 
-- **Frontend** (`frontend/`): Vite + React + TypeScript, TanStack Query, Tailwind. `src/api/endpoints.ts` is the only data layer; it shapes queries and maps rows but never decides access. Production builds add a strict CSP meta tag, `404.html` for SPA deep links, the RSS `<link>` and `robots.txt`.
+- **Frontend** (`frontend/`): Vite + React + TypeScript, TanStack Query, Tailwind. `src/api/endpoints.ts` is the only data layer; it shapes queries and maps rows but never decides access. Production builds add a strict CSP (meta tag, plus a header with `frame-ancestors` through `dist/_headers`), the RSS `<link>` and `robots.txt`.
 - **Database** (`supabase/migrations/`): tables `posts`, `categories`, `tags`, `post_tags`, `comments`, `profiles`, `post_stats`, `post_likes`, `reports`, `bookmarks`, `follows`, `series`, `notifications`, `banned_words`. Row-level security decides who reads and writes what: visitors read published posts whose publish time has passed and that no admin hid (`private.is_live()`); members write only their own posts, tags and images; post authors moderate comments on their posts; admins (`private.site_admins`) manage everything. Guest-facing writes go through `security definer` RPCs with validation and rate limits (`submit_comment`, `report_content`, `record_post_view`); admin RPCs (`admin_list_users`, `admin_set_suspended`, `admin_set_hidden`, `admin_block_client`, ...) check the caller first. Notifications are written by triggers. The `private` schema (admin registry, suspensions, rate-limit counters, commenter addresses, blocked addresses) is not exposed through the API.
 - **Storage**: public `post-images` bucket; each member writes only inside a folder named after their user id. Replaced or orphaned covers are deleted by the client when a post is saved or deleted.
 - **Edge Function** `feed` (`supabase/functions/feed`): serves `rss.xml` and `sitemap.xml` from published posts, with no JWT required.
@@ -70,8 +70,7 @@ flowchart LR
 | `frontend/src/components/chat/` | Chat dock, panel, room, inbox (Supabase Realtime) |
 | `supabase/config.toml`, `supabase/seed.sql` | Local Supabase stack and local-only seed data |
 | `scripts/` | Operator SQL (grant or revoke admin), embedded database test runner |
-| `docs/` | Product ideas backlog, security notes, git flow |
-| `deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/` | Earlier VPS/Docker setup from the NestJS version, not used by the Supabase app (see Status) |
+| `docs/` | Product ideas backlog |
 
 ## Local development
 
@@ -113,17 +112,17 @@ Schema changes go in a new file under `supabase/migrations/` (`npx supabase migr
 
 ## Deployment
 
-Production runs on GitHub Pages plus one Supabase project. Current values:
+Production runs on Cloudflare Pages plus one Supabase project. Current values:
 
 | Setting | Value |
 | --- | --- |
-| Site | https://hoang170702.github.io/blog-l2m/ |
+| Site | https://blog-l2m.pages.dev/ |
 | Supabase project ref | `rguionpzijghrxnkcqoz` |
 | Supabase API URL | `https://rguionpzijghrxnkcqoz.supabase.co` |
 | OAuth callback (GitHub, Google) | `https://rguionpzijghrxnkcqoz.supabase.co/auth/v1/callback` |
 | RSS / sitemap | `https://rguionpzijghrxnkcqoz.supabase.co/functions/v1/feed/rss.xml`, `…/sitemap.xml` |
 
-For another environment, replace `<ref>` (Supabase project ref) and `<site>` (public URL with its path and a trailing slash, for example `https://<owner>.github.io/<repository>/`) below. Secrets (database password, service key, OAuth client secrets) never go in the repository or in chat: they are typed into the Supabase Dashboard or the CLI prompt. Only `*.example` files are committed.
+For another environment, replace `<ref>` (Supabase project ref) and `<site>` (public URL with a trailing slash, for example `https://<project>.pages.dev/`) below. Secrets (database password, service key, OAuth client secrets) never go in the repository or in chat: they are typed into the Supabase Dashboard or the CLI prompt. Only `*.example` files are committed.
 
 ### 1. Supabase project and database
 
@@ -163,23 +162,33 @@ Open `https://supabase.com/dashboard/project/<ref>/auth/url-configuration`:
 ### 4. Google sign-in
 
 1. Pick or create a Google Cloud project: https://console.cloud.google.com/projectcreate
-2. Consent screen (https://console.cloud.google.com/auth/branding): app name `L2M Blog`, support and developer email, audience **External**, authorized domains: the site's host (for example `hoang170702.github.io`) and `<ref>.supabase.co`.
+2. Consent screen (https://console.cloud.google.com/auth/branding): app name `L2M Blog`, support and developer email, audience **External**, authorized domains: the site's host (for example `blog-l2m.pages.dev`) and `<ref>.supabase.co`.
 3. Audience (https://console.cloud.google.com/auth/audience): **Publish app** so any Google account can sign in; in testing mode only the listed test users can.
 4. Scopes (https://console.cloud.google.com/auth/scopes): only `openid`, `userinfo.email`, `userinfo.profile` (no verification needed).
 5. Client (https://console.cloud.google.com/auth/clients/create): type **Web application**,
-   - Authorized JavaScript origins: the site's origin without a path (`https://hoang170702.github.io`)
+   - Authorized JavaScript origins: the site's origin without a path (`https://blog-l2m.pages.dev`)
    - Authorized redirect URIs: `https://<ref>.supabase.co/auth/v1/callback`
 6. In `https://supabase.com/dashboard/project/<ref>/auth/providers`, enable **Google** and paste the Client ID and secret. Google can take a few minutes to accept a new redirect URI (`redirect_uri_mismatch` meanwhile).
 
-### 5. GitHub Pages
+### 5. Cloudflare Pages
 
-`.github/workflows/deploy-pages.yml` runs lint, typecheck, tests and the build on every push to `main`, then publishes `frontend/dist` under `/<repository>/` (`VITE_BASE_PATH`).
+`.github/workflows/deploy-pages.yml` runs, on every push to `main`: frontend lint, typecheck, tests and build; the database suites (`npm run db:test:embedded`); the Edge Function tests (`deno test`); and a check that production has every migration in `supabase/migrations` (`scripts/check-migrations-applied.sh`). The deploy runs only when all of them pass, then publishes `frontend/dist` to the Cloudflare Pages project `blog-l2m` with `wrangler pages deploy`.
 
-1. Repository **Settings → Pages → Source**: **GitHub Actions**.
+1. In Cloudflare (free plan): **Workers & Pages → Create → Pages**, project name `blog-l2m`, production branch `main` (upload, not Git integration: GitHub Actions deploys). Then **My Profile → API Tokens → Create Token** with the permission **Account → Cloudflare Pages → Edit**, and note the **Account ID**.
 2. **Settings → Secrets and variables → Actions → Variables**: `VITE_SUPABASE_URL` (`https://<ref>.supabase.co`) and `VITE_SUPABASE_ANON_KEY` (the project's public anon key: `npx supabase projects api-keys --project-ref <ref>`, row `anon`). Never use the `service_role` or secret key here.
-3. Push to `main` (or run the workflow by hand from the Actions tab).
+3. **Settings → Secrets and variables → Actions → Secrets**: `SUPABASE_DB_URL`, a connection string to production that can read the migration list. Without it the migration check is skipped with a warning. Use a read-only role rather than the `postgres` password; in the SQL editor:
 
-Deep links are served through `404.html`: they work in browsers but answer HTTP 404, which search engines index poorly, and `robots.txt` under a project path is not read by crawlers. Submit the sitemap URL in Google Search Console instead. Any other static host works too: build with the two `VITE_SUPABASE_*` variables (and `VITE_BASE_PATH` when served under a path) and publish `frontend/dist`; `404.html` and `public/_redirects` cover SPA routing.
+   ```sql
+   create role ci_migrations_reader with login password '<long random password>';
+   grant usage on schema supabase_migrations to ci_migrations_reader;
+   grant select on supabase_migrations.schema_migrations to ci_migrations_reader;
+   ```
+
+   Then take the **session pooler** string from **Connect** in the dashboard (port 5432) and replace the user with `ci_migrations_reader.<ref>` and the password with the one above.
+4. **Settings → Secrets and variables → Actions → Secrets**: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The deploy job fails with a message naming them while either is missing.
+5. Push to `main` (or run the workflow by hand from the Actions tab).
+
+The build has no top-level `404.html`, so Cloudflare Pages answers deep links with `index.html` and status 200; `robots.txt` sits at the site root. `dist/_headers` sends the CSP with `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`; the board game under `/blog-l2m/board-game/` gets the framing header but no CSP (its pages use inline scripts). `public/_redirects` sends the game's home link `/blog-l2m/` to `/`. Any other static host works too: build with the two `VITE_SUPABASE_*` variables (and `VITE_BASE_PATH` when served under a path), publish `frontend/dist`, and set up its own SPA fallback and headers.
 
 ### 6. Translation (optional)
 
@@ -208,7 +217,7 @@ The EN mode works without any setup (device translation in Chrome, a Google Tran
 
 ## Board game
 
-The board game is a separate project (`https://gitea.com/hoang170702/board-game`, Next.js). Its static export is copied into the blog by a script, built for the blog's base path `/blog-l2m/board-game`. The copy in `frontend/public/board-game/` is generated and committed: never edit it by hand. Update it from a clean checkout of the game:
+The board game is a separate project (`https://gitea.com/hoang170702/board-game`, Next.js). Its static export is copied into the blog by a script, built for the path `/blog-l2m/board-game` (kept from the GitHub Pages days; the game links back to `/blog-l2m/`, which redirects to the blog root). The copy in `frontend/public/blog-l2m/board-game/` is generated and committed: never edit it by hand. Update it from a clean checkout of the game:
 
 ```bash
 node scripts/sync-board-game.mjs --source <board-game checkout>   # --base defaults to /blog-l2m/board-game
@@ -247,6 +256,6 @@ Files that no post cover (drafts included) or profile avatar uses are deleted, b
 
 ## Status
 
-- The app runs fully on Supabase; the NestJS backend was removed. The VPS/Docker files (`deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/`) and `docs/api.md`, `docs/deploy.md`, `docs/security.md` still describe that earlier stack and are due for removal or rewrite (`AGENTS.md` is current).
-- GitHub Pages deploys the frontend only; database migrations and the feed function are applied by hand (Deployment, step 1). `.gitlab-ci.yml` still includes the earlier GitLab fullstack pipeline template.
+- The app runs fully on Supabase; the NestJS backend and its VPS/Docker/GitLab files were removed (git history keeps them).
+- Cloudflare Pages serves the frontend only; database migrations and the feed function are applied by hand (Deployment, step 1).
 - Unused images are cleaned up by hand (Maintenance); a scheduled job is not set up. More ideas are in `docs/ideas.md`.

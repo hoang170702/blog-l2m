@@ -89,7 +89,6 @@ Scope: one migration, `submit_comment`, frontend, tests. No backfill: comments h
 ## Housekeeping
 
 - Blog CSP `font-src 'self'` blocks a `data:` woff2 that Vite inlines into the CSS (seen on every page, in the console). Fix with `font-src 'self' data:` in `frontend/vite.config.ts`, or raise `build.assetsInlineLimit` so the font is not inlined.
-- `deploy/`, `docker-compose.yml`, `frontend/Dockerfile`, `frontend/nginx/`, `.gitlab-ci.yml`, `docs/api.md`, `docs/deploy.md`, `docs/security.md` still describe the removed NestJS/VPS stack (`README.md` and `AGENTS.md` were rewritten for Supabase). Delete or rewrite them.
 - Released 2026-11-25 (machine A): production has every migration up to `20261125180000`, GitHub Pages serves `main`. When `actions/deploy-pages@v4` fails with `Failed to create deployment (status: 500)` (seen twice that night; build fine), re-running the failed job usually fails again; `gh workflow run deploy-pages.yml -R hoang170702/blog-l2m --ref main` worked. The action still runs on Node 20 (deprecated); bump it.
 
 ## Suggested order
