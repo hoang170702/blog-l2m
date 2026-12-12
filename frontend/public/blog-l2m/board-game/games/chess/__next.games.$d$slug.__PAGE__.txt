@@ -1,41 +1,37 @@
 1:"$Sreact.fragment"
 2:"/blog-l2m/board-game/_next/static/chunks/3yvy_-6n1thnj.js"
-3:"/blog-l2m/board-game/_next/static/chunks/2ww70ng3bnysp.js"
-4:"/blog-l2m/board-game/_next/static/chunks/2ei33jt52m4fl.js"
-5:I[22016,["$2","$3","$4"],""]
-6:I[39756,["$2"],"default"]
-7:I[37457,["$2"],"default"]
-8:"RegisterServiceWorker"
-9:I[45727,["$2"],"$8"]
-12:"$Sreact.suspense"
-1b:"ViewportBoundary"
+3:"/blog-l2m/board-game/_next/static/chunks/06no6cg_8_ye_.js"
+4:"/blog-l2m/board-game/_next/static/chunks/41y9jk_rcp5_6.js"
+5:"/blog-l2m/board-game/_next/static/chunks/16aurnyn9bu-r.js"
+6:"/blog-l2m/board-game/_next/static/chunks/1v5a4b_z13c-g.js"
+7:I[22016,["$2","$3","$4","$5","$6"],""]
+8:I[39756,["$2"],"default"]
+9:I[37457,["$2"],"default"]
+a:"RegisterServiceWorker"
+b:I[45727,["$2"],"$a"]
+14:"$Sreact.suspense"
+15:I[99091,["$2","$3","$4","$5","$6"],"ChessLobby"]
+16:I[97367,["$2"],"OutletBoundary"]
+19:"ViewportBoundary"
+1a:I[97367,["$2"],"$19"]
+1b:"MetadataBoundary"
 1c:I[97367,["$2"],"$1b"]
-1d:"MetadataBoundary"
-1e:I[97367,["$2"],"$1d"]
-1f:I[27201,["$2"],"IconMark"]
-:HL["/blog-l2m/board-game/_next/static/chunks/0p38qf9ycugbe.css","style"]
-b:X
-e:X
-e:C
-11:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6","children":["$","$12",null,{"fallback":["$","p",null,{"children":"Đang tải..."}],"children":[["$","$L5",null,{"href":"/","className":"text-sm text-neutral-500 hover:underline","children":"← Tất cả game"}],["$","h1",null,{"className":"mt-2 text-4xl font-black tracking-tight","children":["$","span",null,{"className":"bg-gradient-to-r from-sky-500 via-violet-500 to-rose-500 bg-clip-text text-transparent","children":"Cờ vua"}]}],["$","p",null,{"className":"mt-2 mb-8 text-lg text-neutral-600 dark:text-neutral-300","children":"Luật cờ vua quốc tế đầy đủ: nhập thành, bắt tốt qua đường, phong cấp, hòa tự động. Hai người chơi cùng máy."}],["$","div",null,{"className":"grid gap-4 sm:grid-cols-2 lg:grid-cols-4","children":[["$","$L5",null,{"href":"/games/chess/local","className":"group flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 text-left shadow-sm transition dark:border-neutral-700 dark:bg-neutral-900 hover:-translate-y-0.5 hover:shadow-md","children":[["$","span",null,{"className":"flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-2xl shadow","aria-hidden":true,"children":"♞"}],["$","span",null,{"className":"mt-4 text-lg font-bold","children":"Chơi cùng máy"}],["$","span",null,{"className":"mt-1 text-sm text-neutral-500","children":"Hai người thay phiên trên một màn hình."}]]}],["$","div",null,{"aria-disabled":"true","className":"group flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 text-left shadow-sm transition dark:border-neutral-700 dark:bg-neutral-900 cursor-not-allowed opacity-60","children":["$L13","$L14","$L15","$L16"]}]]}]]}]}],["$L17","$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$b"}}]]
-f:[["children",{"s":{"n":"slug","t":"d","k":"chess","s":["caro","chess","tienlen"]},"h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@10","v":"$e","s":"$b"},"c":"$Q11"}]]
-c:[["children",{"s":"games","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blog-l2m/board-game/_next/static/chunks/0p38qf9ycugbe.css","precedence":"next"}],["$","script","script-0",{"src":"/blog-l2m/board-game/_next/static/chunks/3yvy_-6n1thnj.js","async":true}]],["$","html",null,{"lang":"vi","className":"T19VSG_variable _8Li5zG_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col","children":[["$","header",null,{"className":"border-b border-foreground/10","children":["$","nav",null,{"className":"mx-auto flex max-w-5xl items-center gap-4 px-6 py-4","children":[["$","$L5",null,{"href":"/","className":"text-lg font-bold","children":"Board Game"}],["$","a",null,{"href":"/blog-l2m/","className":"ml-auto inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-sky-500 to-violet-500 px-3.5 text-sm font-semibold text-white shadow hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2","children":"← Về blog"}]]}]}],["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}],["$","$L9",null,{}]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0ea5e9"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Board Game"}],["$","meta","1",{"name":"description","content":"Chơi board game online cùng bạn bè"}],["$","link","2",{"rel":"manifest","href":"/blog-l2m/board-game/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Caro"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"default"}],["$","link","6",{"rel":"icon","href":"/blog-l2m/board-game/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blog-l2m/board-game/icon-192.png"}],["$","$L1f","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@20","v":null,"s":"$b"}},"a":"$@21","u":"$@22","b":"DxOAyCxqe08Wd1nVzkrwn"}
-23:I[97367,["$2"],"OutletBoundary"]
-13:["$","span",null,{"className":"flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-violet-500 text-2xl shadow","aria-hidden":true,"children":"🌐"}]
-14:["$","span",null,{"className":"mt-4 text-lg font-bold","children":"Chơi online"}]
-15:["$","span",null,{"className":"mt-1 text-sm text-neutral-500","children":"Mời bạn bè qua mã phòng."}]
-16:["$","span",null,{"className":"mt-3 text-sm font-semibold text-neutral-500","children":"Sắp có"}]
-17:["$","script","script-0",{"src":"/blog-l2m/board-game/_next/static/chunks/2ww70ng3bnysp.js","async":true}]
-18:["$","script","script-1",{"src":"/blog-l2m/board-game/_next/static/chunks/2ei33jt52m4fl.js","async":true}]
-19:["$","$L23",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
-b:300
-24:null
-22:true
-b:C
-21:0
-10:"$undefined"
-d:"$undefined"
-a:"$undefined"
-20:"$undefined"
-1a:"$undefined"
+1d:I[27201,["$2"],"IconMark"]
+:HL["/blog-l2m/board-game/_next/static/chunks/0vpu0t46wnav_.css","style"]
+d:X
+10:X
+10:C
+13:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6","children":["$","$14",null,{"fallback":["$","p",null,{"children":"Đang tải..."}],"children":[["$","$L7",null,{"href":"/","className":"text-sm text-neutral-500 hover:underline","children":"← Tất cả game"}],["$","h1",null,{"className":"mt-2 text-4xl font-black tracking-tight","children":["$","span",null,{"className":"bg-gradient-to-r from-sky-500 via-violet-500 to-rose-500 bg-clip-text text-transparent","children":"Cờ vua"}]}],["$","p",null,{"className":"mt-2 mb-8 text-lg text-neutral-600 dark:text-neutral-300","children":"Luật cờ vua quốc tế đầy đủ: nhập thành, bắt tốt qua đường, phong cấp, hòa tự động. Chơi cùng máy hoặc online qua link phòng."}],["$","$L15",null,{}]]}]}],[["$","script","script-0",{"src":"/blog-l2m/board-game/_next/static/chunks/06no6cg_8_ye_.js","async":true}],["$","script","script-1",{"src":"/blog-l2m/board-game/_next/static/chunks/41y9jk_rcp5_6.js","async":true}],["$","script","script-2",{"src":"/blog-l2m/board-game/_next/static/chunks/16aurnyn9bu-r.js","async":true}],["$","script","script-3",{"src":"/blog-l2m/board-game/_next/static/chunks/1v5a4b_z13c-g.js","async":true}]],["$","$L16",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":"$@18","v":null,"s":"$d"}}]]
+11:[["children",{"s":{"n":"slug","t":"d","k":"chess","s":["caro","chess","tienlen"]},"h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@12","v":"$10","s":"$d"},"c":"$Q13"}]]
+e:[["children",{"s":"games","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@f","v":"$10","s":"$d"},"c":"$Q11"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/blog-l2m/board-game/_next/static/chunks/0vpu0t46wnav_.css","precedence":"next"}],["$","script","script-0",{"src":"/blog-l2m/board-game/_next/static/chunks/3yvy_-6n1thnj.js","async":true}]],["$","html",null,{"lang":"vi","className":"T19VSG_variable _8Li5zG_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col","children":[["$","header",null,{"className":"border-b border-foreground/10","children":["$","nav",null,{"className":"mx-auto flex max-w-5xl items-center gap-4 px-6 py-4","children":[["$","$L7",null,{"href":"/","className":"text-lg font-bold","children":"Board Game"}],["$","a",null,{"href":"/blog-l2m/","className":"ml-auto inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-sky-500 to-violet-500 px-3.5 text-sm font-semibold text-white shadow hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2","children":"← Về blog"}]]}]}],["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}],["$","$Lb",null,{}]]}]}]]}],"p":"$@c","v":null,"s":"$d"},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0ea5e9"}]]}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Board Game"}],["$","meta","1",{"name":"description","content":"Chơi board game online cùng bạn bè"}],["$","link","2",{"rel":"manifest","href":"/blog-l2m/board-game/manifest.webmanifest"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Caro"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"default"}],["$","link","6",{"rel":"icon","href":"/blog-l2m/board-game/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/blog-l2m/board-game/icon-192.png"}],["$","$L1d","8",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$d"}},"a":"$@1f","u":"$@20","b":"Hd5OQ1tTYxnqZAKd_6g--"}
+17:null
+d:300
+20:true
+d:C
+1f:0
+12:"$undefined"
+f:"$undefined"
+c:"$undefined"
+1e:"$undefined"
+18:"$undefined"
