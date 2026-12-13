@@ -1,4 +1,4 @@
 :HL["/blog-l2m/board-game/_next/static/chunks/3hup6g5pqm82c.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"3xe8BZthGXaVL3RZCU5GQ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"3_BM-AZSM6sIjCbTQX_sq","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
