@@ -87,14 +87,43 @@ function writeCache(key: string, value: string, storage: Pick<Storage, 'setItem'
   }
 }
 
+/**
+ * How long the on-device tier may take before the next tier is tried. Chrome's Translator API
+ * can wait indefinitely for a language model download (seen in headless Chrome: "Đang dịch…"
+ * never ended), so every device call is bounded.
+ */
+export const DEVICE_TIMEOUT_MS = 15_000
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('device translator timed out')), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
 /** Tier 1 when the browser has it and can do vi → target, else null. */
 export async function deviceTranslator(target: Target): Promise<TranslatorInstance | null> {
   const api = (globalThis as { Translator?: TranslatorStatic }).Translator
   if (!api) return null
   try {
-    const availability = await api.availability({ sourceLanguage: SOURCE, targetLanguage: target })
+    const availability = await withTimeout(
+      api.availability({ sourceLanguage: SOURCE, targetLanguage: target }),
+      DEVICE_TIMEOUT_MS,
+    )
     if (availability === 'unavailable') return null
-    return await api.create({ sourceLanguage: SOURCE, targetLanguage: target })
+    return await withTimeout(
+      api.create({ sourceLanguage: SOURCE, targetLanguage: target }),
+      DEVICE_TIMEOUT_MS,
+    )
   } catch {
     return null
   }
@@ -105,6 +134,8 @@ export interface TranslateOptions {
   storage?: Pick<Storage, 'getItem' | 'setItem'>
   /** Injected in tests; defaults to the browser's Translator API. */
   device?: (target: Target) => Promise<TranslatorInstance | null>
+  /** Injected in tests; defaults to DEVICE_TIMEOUT_MS. */
+  deviceTimeoutMs?: number
 }
 
 /**
@@ -114,7 +145,12 @@ export interface TranslateOptions {
 export async function translateTexts(
   texts: string[],
   target: Target,
-  { client, storage = sessionStorage, device = deviceTranslator }: TranslateOptions,
+  {
+    client,
+    storage = sessionStorage,
+    device = deviceTranslator,
+    deviceTimeoutMs = DEVICE_TIMEOUT_MS,
+  }: TranslateOptions,
 ): Promise<string[]> {
   const keys = await Promise.all(texts.map(async (t) => cacheKey(target, await hash(t))))
   const result: (string | null)[] = keys.map((key) => readCache(key, storage))
@@ -124,8 +160,13 @@ export async function translateTexts(
   let translated: string[] | null = null
   const translator = await device(target)
   if (translator) {
-    translated = await Promise.all(missing.map((i) => translator.translate(texts[i])))
-  } else {
+    // A device translation that hangs or fails falls through to the Edge Function below.
+    translated = await withTimeout(
+      Promise.all(missing.map((i) => translator.translate(texts[i]))),
+      deviceTimeoutMs,
+    ).catch(() => null)
+  }
+  if (!translated) {
     translated = []
     for (const batch of batches(missing.map((i) => texts[i]))) {
       const { data, error } = await client.functions.invoke<{ texts?: string[]; error?: string }>(

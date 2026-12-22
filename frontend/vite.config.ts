@@ -79,5 +79,10 @@ export default defineConfig(({ mode }) => {
     // Served from the site root on Cloudflare Pages; VITE_BASE_PATH sets a prefix for other hosts.
     base: env.VITE_BASE_PATH || '/',
     plugins: [react(), tailwindcss(), staticHosting(env.VITE_SUPABASE_URL ?? '')],
+    build: {
+      // Fonts stay separate files: an inlined data: font is blocked by the CSP's font-src 'self'
+      // (one Plus Jakarta Sans subset was inlined and logged a CSP error on every page).
+      assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
   }
 })

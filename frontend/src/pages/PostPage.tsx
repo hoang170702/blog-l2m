@@ -88,12 +88,15 @@ function LoadedPost({ post: original }: { post: PostDetail }) {
       <header className="mt-6 mb-8">
         <div className="meta flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-muted">
           {post.category && (
-            <Link
-              to={`/category/${post.category.slug}`}
-              className="rounded-full bg-secondary-soft px-3 py-1 text-xs text-secondary-dark transition hover:bg-secondary hover:text-ink"
-            >
-              {post.category.name}
-            </Link>
+            // The wrapper carries the meta-row dot, so it sits after the pill and not inside it.
+            <span>
+              <Link
+                to={`/category/${post.category.slug}`}
+                className="rounded-full bg-secondary-soft px-3 py-1 text-xs text-secondary-dark transition hover:bg-secondary hover:text-ink"
+              >
+                {post.category.name}
+              </Link>
+            </span>
           )}
           <span>{formatDate(post.publishedAt, lang)}</span>
           <span>{t('{n} phút đọc', { n: readingMinutes(post.content) })}</span>

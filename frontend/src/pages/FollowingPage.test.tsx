@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
+import { routes } from '../App'
 import { vi } from 'vitest'
 import type { Page, PostSummary, User } from '../api/types'
 import { renderWithProviders } from '../test/render'
@@ -102,5 +103,53 @@ describe('follows (D43)', () => {
     )
     expect(await screen.findByText(/Bạn chưa theo dõi ai/)).toBeInTheDocument()
     expect(api.posts).toHaveBeenCalledWith(expect.objectContaining({ following: true }))
+  })
+
+  it('sends a signed-out visitor on /following to the sign-in page', async () => {
+    api.currentUser.mockResolvedValue(null)
+    api.posts.mockResolvedValue(empty)
+    // The app's own /following route element, without the Layout around it.
+    const following = routes[0].children?.find((route) => route.path === 'following')
+    renderWithProviders(
+      <Routes>
+        <Route path="/following" element={following?.element} />
+        <Route path="/login" element={<p>Trang đăng nhập</p>} />
+      </Routes>,
+      { route: '/following' },
+    )
+    expect(await screen.findByText('Trang đăng nhập')).toBeInTheDocument()
+    expect(api.posts).not.toHaveBeenCalled()
+  })
+})
+
+describe('home pagination', () => {
+  it('treats a malformed ?page= as the first page', async () => {
+    api.currentUser.mockResolvedValue(null)
+    api.posts.mockResolvedValue(empty)
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+      </Routes>,
+      { route: '/?page=-1' },
+    )
+    expect(await screen.findByText('Chưa có bài viết nào.')).toBeInTheDocument()
+    expect(api.posts).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }))
+  })
+
+  it('offers a way back from a page past the last one', async () => {
+    api.currentUser.mockResolvedValue(null)
+    api.posts.mockResolvedValue({ ...empty, page: 9 })
+    window.scrollTo = vi.fn()
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+      </Routes>,
+      { route: '/?page=9' },
+    )
+    expect(await screen.findByText(/Trang này không có bài viết/)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Về trang 1' }))
+    await waitFor(() =>
+      expect(api.posts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 })),
+    )
   })
 })

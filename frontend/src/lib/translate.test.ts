@@ -78,6 +78,32 @@ describe('translate', () => {
     )
   })
 
+  it('falls back to the Edge Function when the device translator hangs', async () => {
+    const invoke = vi.fn().mockResolvedValue({ data: { texts: ['EN'] }, error: null })
+    const options = {
+      client: { functions: { invoke } } as never,
+      storage: memory(),
+      device: async () => ({ translate: () => new Promise<string>(() => {}) }),
+      deviceTimeoutMs: 10,
+    }
+    expect(await translateTexts(['xin chào'], 'en', options)).toEqual(['EN'])
+    expect(invoke).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends as unavailable, not pending, when the device hangs and the function is missing', async () => {
+    const options = {
+      client: {
+        functions: { invoke: async () => ({ data: null, error: new Error('404') }) },
+      } as never,
+      storage: memory(),
+      device: async () => ({ translate: () => new Promise<string>(() => {}) }),
+      deviceTimeoutMs: 10,
+    }
+    await expect(translateTexts(['x'], 'en', options)).rejects.toBeInstanceOf(
+      TranslateUnavailableError,
+    )
+  })
+
   it('groups texts by the function limits', () => {
     expect(batches(['a', 'b']).length).toBe(1)
     expect(batches(Array(51).fill('x')).map((b) => b.length)).toEqual([50, 1])

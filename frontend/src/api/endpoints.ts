@@ -562,7 +562,12 @@ export const publicApi = {
       if (ids.length > 0) filters.push(`id.in.(${ids.join(',')})`)
     }
     if (filters.length === 0) return []
-    let query = supabase.from('posts').select(SUMMARY).eq('status', 'published')
+    // Like the public lists: authors and admins can read hidden posts (D49), readers never see them here.
+    let query = supabase
+      .from('posts')
+      .select(SUMMARY)
+      .eq('status', 'published')
+      .is('hidden_at', null)
     const cutoff = await scheduledCutoff()
     if (cutoff) query = query.lte('published_at', cutoff)
     const rows = unwrap(
