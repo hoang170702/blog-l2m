@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
-import { takeReturnPath } from '../auth/returnPath'
+import { isGamePath, takeReturnPath } from '../auth/returnPath'
 import { ErrorMessage, Spinner } from '../components/Status'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
@@ -20,7 +20,11 @@ export function AuthCallbackPage() {
   })
 
   useEffect(() => {
-    if (user) navigate(takeReturnPath(), { replace: true })
+    if (!user) return
+    const path = takeReturnPath()
+    // The board games live outside this app's router: leave with a page load.
+    if (isGamePath(path)) window.location.replace(path)
+    else navigate(path, { replace: true })
   }, [user, navigate])
 
   if (providerError || (!loading && !user)) {

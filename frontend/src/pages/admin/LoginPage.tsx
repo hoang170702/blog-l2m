@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import type { OAuthProvider } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
-import { rememberReturnPath } from '../../auth/returnPath'
+import { ReturnTo } from '../../auth/ReturnTo'
+import { nextFromSearch, rememberReturnPath } from '../../auth/returnPath'
 import { Brand } from '../../components/Brand'
 import { ErrorMessage } from '../../components/Status'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
@@ -53,9 +54,13 @@ export function LoginPage() {
   const [showEmail, setShowEmail] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  // A page inside the blog passes `from` in router state; the board games pass `?next=`.
+  const from =
+    (location.state as { from?: string } | null)?.from ??
+    nextFromSearch(location.search) ??
+    '/dashboard'
 
-  if (user) return <Navigate to={from} replace />
+  if (user) return <ReturnTo path={from} />
 
   async function withProvider(provider: OAuthProvider) {
     setBusy(provider)
