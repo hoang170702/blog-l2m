@@ -75,7 +75,15 @@ export const routes: RouteObject[] = [
       { path: 'tag/:slug', element: <HomePage mode="tag" /> },
       { path: 'search', element: <HomePage mode="search" /> },
       { path: 'u/:id', element: <HomePage mode="author" /> },
-      { path: 'following', element: <HomePage mode="following" /> },
+      // Follows are per account; signed-out visitors go to the sign-in page instead of an error box.
+      {
+        path: 'following',
+        element: (
+          <RequireAuth>
+            <HomePage mode="following" />
+          </RequireAuth>
+        ),
+      },
       { path: 'series/:slug', element: <HomePage mode="series" /> },
       // Old links to the games page go straight to the game (it opens in a new tab from the header).
       { path: 'games', element: <GamesRedirect /> },

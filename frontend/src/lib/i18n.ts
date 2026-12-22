@@ -83,6 +83,8 @@ export const en: Record<string, string> = {
   'Những câu chuyện, ghi chép và trải nghiệm — được kể theo cách gần gũi nhất.':
     'Stories, notes and experiences, told the way friends tell them.',
   'Chưa có bài viết nào.': 'No posts yet.',
+  'Trang này không có bài viết.': 'This page has no posts.',
+  'Về trang 1': 'Back to page 1',
   'Bạn chưa theo dõi ai, hoặc những người bạn theo dõi chưa đăng bài. Mở trang một tác giả và bấm “+ Theo dõi”.':
     'You follow nobody yet, or the authors you follow have not published. Open an author page and press “+ Follow”.',
   'Kết quả cho “{q}”': 'Results for “{q}”',

@@ -30,12 +30,15 @@ export function PostCard({ post }: { post: PostSummary }) {
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-6">
         <div className="meta flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-muted">
           {post.category && (
-            <Link
-              to={`/category/${post.category.slug}`}
-              className="rounded-full bg-secondary-soft px-3 py-1 text-secondary-dark transition hover:bg-secondary hover:text-ink"
-            >
-              {post.category.name}
-            </Link>
+            // The wrapper carries the meta-row dot, so it sits after the pill and not inside it.
+            <span>
+              <Link
+                to={`/category/${post.category.slug}`}
+                className="rounded-full bg-secondary-soft px-3 py-1 text-secondary-dark transition hover:bg-secondary hover:text-ink"
+              >
+                {post.category.name}
+              </Link>
+            </span>
           )}
           {post.author && <AuthorChip author={post.author} />}
           <span>{formatDate(post.publishedAt, lang)}</span>

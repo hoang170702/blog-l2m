@@ -15,7 +15,9 @@ export function HomePage({ mode = 'all' }: { mode?: Mode }) {
   const { slug, id } = useParams()
   const { t } = useLang()
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = Number(searchParams.get('page') ?? '1') || 1
+  // A hand-edited or stale ?page= (0, -1, 1.5, "abc") falls back to the first page.
+  const rawPage = Number(searchParams.get('page') ?? '1')
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1
   const q = mode === 'search' ? (searchParams.get('q') ?? '') : undefined
   const series = useQuery({
     queryKey: ['series', slug],
@@ -111,6 +113,17 @@ export function HomePage({ mode = 'all' }: { mode?: Mode }) {
         <Spinner />
       ) : error ? (
         <ErrorMessage error={error} onRetry={() => void refetch()} />
+      ) : data.items.length === 0 && page > 1 ? (
+        <Empty>
+          {t('Trang này không có bài viết.')}{' '}
+          <button
+            type="button"
+            onClick={() => goTo(1)}
+            className="font-semibold text-primary hover:underline"
+          >
+            {t('Về trang 1')}
+          </button>
+        </Empty>
       ) : data.items.length === 0 ? (
         <Empty>
           {mode === 'following'

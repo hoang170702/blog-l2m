@@ -8,6 +8,7 @@ Current baseline: multi-author Markdown posts, Google/GitHub sign-in, categories
 
 Details and commits are in `plans/2026-11-23-no1-blog-monorepo/` (decisions D34-D50, evidence A016-A038).
 
+- 2026-12-22 flow test fixes: on-device translation bounded by a 15 s timeout (EN no longer stuck on "Đang dịch…"); `/following` needs sign-in; malformed or past-the-end `?page=` handled; related posts skip hidden posts; fonts never inlined (CSP `font-src 'self'`); category pill no longer holds the meta dot. Left open: search matches substrings ("tron" hits "trong"); login, dashboard and reader dock are not translated in EN.
 - Comments without moderation (D34).
 - One 16:9 cover per post, no images in the body (D37).
 - Only the author edits a post; admins may delete (D38).
@@ -89,7 +90,6 @@ Scope: one migration, `submit_comment`, frontend, tests. No backfill: comments h
 
 ## Housekeeping
 
-- Blog CSP `font-src 'self'` blocks a `data:` woff2 that Vite inlines into the CSS (seen on every page, in the console). Fix with `font-src 'self' data:` in `frontend/vite.config.ts`, or raise `build.assetsInlineLimit` so the font is not inlined.
 - Released 2026-11-25 (machine A): production has every migration up to `20261125180000`, GitHub Pages serves `main`. When `actions/deploy-pages@v4` fails with `Failed to create deployment (status: 500)` (seen twice that night; build fine), re-running the failed job usually fails again; `gh workflow run deploy-pages.yml -R hoang170702/blog-l2m --ref main` worked. The action still runs on Node 20 (deprecated); bump it.
 
 ## Suggested order
