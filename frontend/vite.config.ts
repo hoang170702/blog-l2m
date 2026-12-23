@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { robotsTxt } from '../functions/_shared/ai-bots.ts'
 
 /**
  * Production-only hardening for Cloudflare Pages: a CSP limited to this site and the Supabase
@@ -11,8 +12,9 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
  * no CSP (its Next.js pages use inline scripts) but gets the same anti-framing header. Deep links
  * need no 404.html: without a top-level 404.html, Cloudflare Pages serves index.html for unknown
  * paths. Dev mode is left alone because the React refresh runtime injects an inline script. It
- * also links the RSS feed and writes robots.txt pointing at the sitemap, both served by the
- * `feed` Edge Function (supabase/functions/feed).
+ * also links the RSS feed and writes robots.txt (which turns AI crawlers away, see
+ * functions/_shared/ai-bots.ts) pointing at the sitemap; feed and sitemap are served by the `feed`
+ * Edge Function (supabase/functions/feed).
  */
 function staticHosting(supabaseUrl: string): Plugin {
   let outDir = 'dist'
@@ -65,10 +67,7 @@ function staticHosting(supabaseUrl: string): Plugin {
           '',
         ].join('\n'),
       )
-      writeFileSync(
-        resolve(outDir, 'robots.txt'),
-        `User-agent: *\nDisallow: /dashboard\nDisallow: /write\n\nSitemap: ${feedUrl}/sitemap.xml\n`,
-      )
+      writeFileSync(resolve(outDir, 'robots.txt'), robotsTxt(`${feedUrl}/sitemap.xml`))
     },
   }
 }
