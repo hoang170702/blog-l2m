@@ -191,6 +191,14 @@ Open `https://supabase.com/dashboard/project/<ref>/auth/url-configuration`:
 
 The build has no top-level `404.html`, so Cloudflare Pages answers deep links with `index.html` and status 200; `robots.txt` sits at the site root. `dist/_headers` sends the CSP with `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`; the board game under `/blog-l2m/board-game/` gets the framing header but no CSP (its pages use inline scripts). `public/_redirects` sends the game's home link `/blog-l2m/` to `/`. Any other static host works too: build with the two `VITE_SUPABASE_*` variables (and `VITE_BASE_PATH` when served under a path), publish `frontend/dist`, and set up its own SPA fallback and headers.
 
+### AI crawlers
+
+`functions/_shared/ai-bots.ts` holds one list of AI crawlers, used twice: the build writes it into `robots.txt` (a request that polite bots follow), and `functions/_middleware.ts` answers 403 to any of them that visits under its own name. Training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider, …) and AI search indexers (OAI-SearchBot, PerplexityBot, …) are blocked. Google, Bing, Apple search, link previews (Facebook, Telegram, …) and assistants opening a link for a person (ChatGPT-User, Claude-User) are not. To let one in, delete its name from the list.
+
+Not covered: a bot that poses as a browser, and anything that reads Supabase directly (the Data API with the public anon key, `rss.xml`, `sitemap.xml`), because those requests never reach Cloudflare Pages.
+
+Because of the middleware, each page load now runs a Function and counts toward the Workers Free allowance of 100,000 requests a day, shared by every Worker on the account (resets at 00:00 UTC). `frontend/public/_routes.json` keeps `/assets/*`, `robots.txt`, the favicon and everything under `/blog-l2m/` (the games) out of it, so those stay free and unlimited. Keep Workers & Pages → blog-l2m → Settings → Runtime → Fail open / closed on **Fail open**: past the allowance, pages are still served and only the block (and `/img`, `/api`) stops. A new top-level static folder belongs in the `exclude` list.
+
 ### 6. Translation (optional)
 
 The EN mode works without any setup (device translation in Chrome, a Google Translate link elsewhere). To translate in every browser:
