@@ -8,6 +8,7 @@ Current baseline: multi-author Markdown posts, Google/GitHub sign-in, categories
 
 Details and commits are in `plans/2026-11-23-no1-blog-monorepo/` (decisions D34-D50, evidence A016-A038).
 
+- 2026-12-25 salary calculator (`/tinh-luong`): Vietnamese gross to net, worked out in the browser. Reached from the "Tính lương" tab on the board game's home page, not from the blog's own menus. Figures and sources in `frontend/src/lib/salaryRules.ts` (one entry per period in force), calculation in `salary.ts`. Not included: net to gross, employer cost, tax-free allowances, probation, foreign employees.
 - 2026-12-23 AI crawlers: `robots.txt` and a Pages middleware (403) turn away the AI crawlers that give their own name; search engines and link previews are unaffected (README, AI crawlers). Known gap: browser-like bots and direct Supabase reads still get through.
 - 2026-12-22 flow test fixes: on-device translation bounded by a 15 s timeout (EN no longer stuck on "Đang dịch…"); `/following` needs sign-in; malformed or past-the-end `?page=` handled; related posts skip hidden posts; fonts never inlined (CSP `font-src 'self'`); category pill no longer holds the meta dot. Left open: search matches substrings ("tron" hits "trong"); login, dashboard and reader dock are not translated in EN.
 - Comments without moderation (D34).
