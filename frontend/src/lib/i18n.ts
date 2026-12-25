@@ -177,4 +177,58 @@ export const en: Record<string, string> = {
   // Language toggle
   'Chuyển sang tiếng Anh': 'Switch to English',
   'Chuyển sang tiếng Việt': 'Switch to Vietnamese',
+  // Salary calculator
+  'Tính lương gross sang net': 'Gross to net salary',
+  'Nhập lương gross mỗi tháng để xem số tiền thực nhận và từng khoản bị trừ.':
+    'Enter a monthly gross salary in Vietnam to see the take-home pay and every deduction.',
+  'Lương gross mỗi tháng': 'Monthly gross salary',
+  'Lương đóng bảo hiểm': 'Salary used for insurance',
+  'Bằng lương gross': 'Same as gross',
+  'Mức khác': 'Another amount',
+  'Mức lương ghi trên hồ sơ bảo hiểm': 'Salary on your insurance record',
+  'Số người phụ thuộc': 'Dependents',
+  'Vùng nơi công ty hoạt động': 'Region where the company operates',
+  'Vùng {name}': 'Region {name}',
+  'Vùng chỉ ảnh hưởng khi lương đóng bảo hiểm trên {cap}.':
+    'The region only matters when the insured salary is above {cap}.',
+  'Quy định áp dụng': 'Rules in force',
+  '{from} đến {to}': '{from} to {to}',
+  'Từ {from}': 'From {from}',
+  'Lương đóng bảo hiểm thấp hơn lương tối thiểu vùng ({min}).':
+    'The insured salary is below the regional minimum wage ({min}).',
+  'Nhập mức lương đóng bảo hiểm để xem kết quả.': 'Enter the insured salary to see the result.',
+  'Kết quả hiện ở đây khi bạn nhập lương gross.':
+    'The result appears here once you enter a gross salary.',
+  'Lương net mỗi tháng': 'Monthly net salary',
+  'Lương gross': 'Gross salary',
+  'Lương net': 'Net salary',
+  'Bảo hiểm xã hội ({rate}%)': 'Social insurance ({rate}%)',
+  'Bảo hiểm y tế ({rate}%)': 'Health insurance ({rate}%)',
+  'Bảo hiểm thất nghiệp ({rate}%)': 'Unemployment insurance ({rate}%)',
+  'Thuế thu nhập cá nhân': 'Personal income tax',
+  'Cách tính thuế': 'How the tax is worked out',
+  'Thu nhập sau khi trừ bảo hiểm': 'Income after insurance',
+  'Giảm trừ bản thân': 'Personal deduction',
+  'Giảm trừ người phụ thuộc': 'Dependent deduction',
+  'Thu nhập tính thuế': 'Taxable income',
+  'Thu nhập này chưa phải nộp thuế.': 'No tax is due on this income.',
+  'Phần thu nhập': 'Part of the income',
+  'Thuế suất': 'Rate',
+  'Tiền thuế': 'Tax',
+  'Đến {to} triệu': 'Up to {to} million',
+  'Trên {from} đến {to} triệu': 'Over {from} to {to} million',
+  'Trên {from} triệu': 'Over {from} million',
+  'Căn cứ tính': 'Rules used',
+  'Thuế 5 bậc, giảm trừ bản thân {self} và mỗi người phụ thuộc {dependent}:':
+    'Five tax brackets, a deduction of {self} for yourself and {dependent} per dependent:',
+  'Luật Thuế thu nhập cá nhân 109/2025/QH15.': 'Personal Income Tax Law 109/2025/QH15.',
+  'Bảo hiểm xã hội và y tế tính trên tối đa {cap}, bằng 20 lần mức tham chiếu {level}:':
+    'Social and health insurance are charged on at most {cap}, 20 times the reference level of {level}:',
+  'Bảo hiểm thất nghiệp tính trên tối đa 20 lần lương tối thiểu vùng:':
+    'Unemployment insurance is charged on at most 20 times the regional minimum wage:',
+  'Nghị định 161/2026/NĐ-CP': 'Decree 161/2026/NĐ-CP',
+  'Nghị định 293/2025/NĐ-CP': 'Decree 293/2025/NĐ-CP',
+  'Nghị định 399/2026/NĐ-CP': 'Decree 399/2026/NĐ-CP',
+  'Áp dụng cho người Việt Nam cư trú, hợp đồng từ 3 tháng trở lên. Phụ cấp miễn thuế, thử việc và khoản giảm trừ khác chưa được tính.':
+    'For Vietnamese residents on a contract of three months or more. Tax-free allowances, probation and other deductions are not included.',
 }
