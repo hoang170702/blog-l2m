@@ -1,6 +1,6 @@
 :HL["/blog-l2m/board-game/_next/static/chunks/361w87mea3yxc.css","style"]
-:HL["/blog-l2m/board-game/_next/static/chunks/0jd0j7tjiopck.css","style"]
+:HL["/blog-l2m/board-game/_next/static/chunks/1b0gv2-v5pj-m.css","style"]
 :HL["/blog-l2m/board-game/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/blog-l2m/board-game/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"Ui_4ds8WLAaOj1gFHP2z1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"O6irjNw3Qd9AsnDrBtj0C","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
